@@ -1,0 +1,13 @@
+app,mechanism,pattern,files_searched,matching_lines,commit
+socialnetwork,circuit_breaker,circuit.?break|hystrix|resilience4j|gobreaker,76,0,6ecb097
+socialnetwork,bulkhead,bulkhead,76,0,6ecb097
+socialnetwork,service_mesh,\bistio\b|\benvoy\b|\blinkerd\b,76,0,6ecb097
+socialnetwork,retry,\bretry|\bretries|\bretrying|backoff|back-off,76,1,6ecb097
+socialnetwork,call_deadline,context\.WithTimeout|context\.WithDeadline|grpc\.WithTimeout,76,0,6ecb097
+hotelreservation,circuit_breaker,circuit.?break|hystrix|resilience4j|gobreaker,53,0,6ecb097
+hotelreservation,bulkhead,bulkhead,53,0,6ecb097
+hotelreservation,service_mesh,\bistio\b|\benvoy\b|\blinkerd\b,53,0,6ecb097
+hotelreservation,retry,\bretry|\bretries|\bretrying|backoff|back-off,53,0,6ecb097
+hotelreservation,call_deadline,context\.WithTimeout|context\.WithDeadline|grpc\.WithTimeout,53,0,6ecb097
+socialnetwork,service_client_timeout_ms,distinct timeout_ms in config/service-config.json,1,10000,6ecb097
+socialnetwork,gateway_client_timeout_ms,default timeout in lua-thrift/GenericObjectPool.lua,1,10000,6ecb097

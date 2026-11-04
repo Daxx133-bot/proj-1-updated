@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or data, please cite it using these metadata."
 type: software
-title: "Does Call-Graph Fan-Out Predict Failure Impact in Microservices? A Preregistered Fault-Injection Study"
+title: "Attribution and Direction in Trace-Based Failure Measurement for Microservices: A Methodological Pilot Study"
 authors:
   - family-names: "Tank"
     given-names: "Dakshrajsinh"

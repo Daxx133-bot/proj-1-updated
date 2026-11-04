@@ -42,8 +42,8 @@ is one controlled form of such a partial failure.
 
 These tools search for bugs or confirm that fallbacks work. This study uses fault injection
 for a narrower purpose. Two fault types are injected into each service in turn in a fixed,
-balanced design, and the counts of degraded services become the outcome against which a
-structural prediction is tested. The faults serve as a measuring instrument.
+balanced design, and the known cause lets one measurement rule be compared with another on the
+same spans. The faults serve as a test of the instrument.
 
 \subsection{Call Graphs from Traces}
 
@@ -69,11 +69,10 @@ analysis to performance debugging in cloud microservices \cite{gan2019seer}. An 
 survey documents how hard such diagnosis is in practice and contributes a benchmark with
 injected faults \cite{zhou2021}, and Soldani and Brogi survey anomaly detection and
 root-cause analysis for service-based cloud applications \cite{soldani2022}. These methods use
-the graph together with live metrics after a problem has begun. The question here comes
-earlier: whether graph structure alone, before any fault, indicates which services will do the
-most damage when they fail. The direction of propagation reported in
-Section~\ref{sec:res-direction} may interest diagnosis work, although no diagnosis method was
-studied.
+the graph together with live per-service metrics after a problem has begun, so they depend on the
+kind of attribution examined here. The attribution results of Section~\ref{sec:res-attribution} and
+the direction results of Section~\ref{sec:res-direction} may interest that work, although no
+diagnosis method was studied.
 
 \subsection{Preregistration and Multiple Testing}
 
@@ -91,7 +90,8 @@ Graph measures have been used to rank software components by defect risk
 \cite{zimmermann2008}, network studies examine tolerance to errors, attacks and cascades
 \cite{albert2000,motter2002}, fault-injection tools test whether a system tolerates
 failure \cite{basiri2016,heorhiadi2016,meiklejohn2021}, and diagnosis methods use the graph
-once an anomaly is under way \cite{wu2020,lin2018}. To the authors' knowledge, none of the
-works cited here reports a test, fixed in advance, of whether a graph-derived ranking of
-services anticipates failure propagation measured in a controlled campaign. This paper
-reports such a test, including a result that came out null.
+once an anomaly is under way \cite{wu2020,lin2018}. All of them need some way to charge an effect
+to a component. To the authors' knowledge, none of the works cited here measures, across a balanced
+fault-injection campaign, how the attribution rule changes which services a trace-based measurement
+flags, or reports the direction of propagation together with the runs and services able to show it.
+This pilot reports both, and it reports the design flaw in its own preregistered test.

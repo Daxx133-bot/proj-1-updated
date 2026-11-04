@@ -570,11 +570,11 @@ def ieee_tables(preds, svc, conf, repl, h1b, powr, devs):
                             ("hotelreservation", "hr", "Hotel Reservation")):
         p = preds[(preds.architecture == app) & (preds.in_analysis_set)].copy()
         k = svc[(svc.app == app) & (svc.fault_type == "kill")][
-            ["service", "ancestor_affected_count", "T_rec"]].rename(
-            columns={"ancestor_affected_count": "yk", "T_rec": "tk"})
+            ["service", "ancestor_affected_count", "T_rec", "delta_error_rate"]].rename(
+            columns={"ancestor_affected_count": "yk", "T_rec": "tk", "delta_error_rate": "ek"})
         l = svc[(svc.app == app) & (svc.fault_type == "latency")][
-            ["service", "ancestor_affected_count", "T_rec"]].rename(
-            columns={"ancestor_affected_count": "yl", "T_rec": "tl"})
+            ["service", "ancestor_affected_count", "T_rec", "delta_p95_ms"]].rename(
+            columns={"ancestor_affected_count": "yl", "T_rec": "tl", "delta_p95_ms": "dl"})
         t = p.merge(k, on="service").merge(l, on="service").sort_values(
             ["ancestor_count", "service"], ascending=[False, True])
         out = pd.DataFrame({
@@ -590,6 +590,8 @@ def ieee_tables(preds, svc, conf, repl, h1b, powr, devs):
             "Eigenvector": t.eigenvector.map(lambda v: f(v, 3)),
             "Degraded ancestors (kill)": t.yk.map(count),
             "Degraded ancestors (latency)": t.yl.map(count),
+            "Gateway error (kill)": t.ek.map(lambda v: f(v, 3)),
+            "Gateway Δp95 (latency, ms)": t.dl.map(lambda v: f(v, 0)),
             "*T*<sub>rec</sub> kill (s)": t.tk.map(lambda v: f(v, 1)),
             "*T*<sub>rec</sub> latency (s)": t.tl.map(lambda v: f(v, 1)),
         })
@@ -634,9 +636,114 @@ def ieee_tables(preds, svc, conf, repl, h1b, powr, devs):
                 b.architecture_label, PRED.get(b.predictor, b.predictor),
                 "*Y*" if b.outcome == "ancestor_affected_count" else b.outcome),
         })
+    # The exploratory family holds the gateway outcomes. Tests tied at the smallest p are all
+    # named, so the row does not single one out.
+    exp = pd.read_csv(os.path.join(FINAL, "exploratory_family.csv"))
+    defined = exp[exp.p_permutation.notna()]
+    tied = defined[defined.p_permutation == defined.p_permutation.min()]
+    rows.append({
+        "Family": "exploratory", "Fault": "both", "Tests": len(exp),
+        "Tests with defined p": len(defined),
+        "Significant after BH": int(defined.significant_after_fdr.sum()),
+        "Smallest p (raw)": pv(tied.p_permutation.iloc[0]),
+        "Its p (BH)": pv(tied.p_bh_adjusted.iloc[0]),
+        "Test with the smallest p": "%s, %s against gateway Δp95" % (
+            tied.architecture_label.iloc[0],
+            " and ".join(PRED.get(p, p.replace("_", "-")) for p in tied.predictor)),
+    })
     emit("tbl_ieee_families", pd.DataFrame(rows),
          "Family sizes and the number of tests that survive Benjamini-Hochberg correction",
-         "analysis/final/confirmatory_family_kill.csv + replication_family_latency.csv", RCA)
+         "analysis/final/confirmatory_family_kill.csv + replication_family_latency.csv + "
+         "exploratory_family.csv", RCA)
+
+    # Gateway outcomes: every predictor in every cell, restated from the locked exploratory
+    # family. No test is added here and none is left out.
+    names = (("ancestor_count", "Caller count *X*"), ("hybrid_criticality", "Hybrid metric HC"),
+             ("degree", "Degree"), ("in_degree", "In-degree"), ("out_degree", "Out-degree"),
+             ("betweenness", "Betweenness"), ("closeness", "Closeness"),
+             ("eigenvector", "Eigenvector"), ("pagerank", "PageRank"),
+             ("composite_score", "Composite rank"), ("descendant_count", "Descendant count"),
+             ("dominator_subtree_size", "Dominator subtree"))
+    cells = (("SN kill", "socialnetwork", "kill", "delta_error_rate"),
+             ("SN latency", "socialnetwork", "latency", "delta_p95_ms"),
+             ("HR kill", "hotelreservation", "kill", "delta_error_rate"),
+             ("HR latency", "hotelreservation", "latency", "delta_p95_ms"))
+    rows = []
+    for key, label in names:
+        row = {"Predictor": label}
+        for head, app, fault, outcome in cells:
+            g = exp[(exp.architecture == app) & (exp.fault_type == fault) &
+                    (exp.outcome == outcome) & (exp.predictor == key)]
+            if g.empty:
+                row[head + " ρ"], row[head + " p (BH)"] = "n/a", "n/a"
+            else:
+                r = g.iloc[0]
+                row[head + " ρ"] = f(r.spearman_rho, 3)
+                row[head + " p (BH)"] = pv(r.p_bh_adjusted) + (
+                    "*" if r.significant_after_fdr else "")
+        rows.append(row)
+    emit("tbl_ieee_gateway", pd.DataFrame(rows),
+         "Graph predictors against the gateway outcomes: error rate under kill faults and "
+         "end-to-end Δp95 under latency faults, on Social Network (SN) and Hotel Reservation "
+         "(HR, directional only). Values restate the locked exploratory family, corrected "
+         "over its %d testable tests; n/a marks a predictor constant in that application and "
+         "an asterisk a test significant after correction" % int(exp.family_size.iloc[0]),
+         "analysis/final/exploratory_family.csv", RCA)
+
+    # Attribution replay and direction denominators: descriptive counts, no test.
+    F_SUM = "attribution_replay_summary.csv"
+    S_REP = "analysis/final/attribution_direction_replay.py"
+    rel_label = {"ancestor": "callers", "descendant": "callees", "unrelated": "unrelated"}
+    s = pd.read_csv(os.path.join(FINAL, F_SUM))
+    s = s[(s.app == "all") & (s.fault_type != "all")]
+    emit("tbl_ieee_attribution", pd.DataFrame({
+        "Fault": s.fault_type, "Relation": s.relation.map(rel_label), "Pairs": s.pairs,
+        "Own spans": s.own_flagged, "End-to-end": s.end_to_end_flagged,
+        "Measurable pairs": s.measurable_pairs,
+        "Own spans, measurable": s.own_flagged_measurable,
+        "End-to-end, measurable": s.end_to_end_flagged_measurable}),
+         "Pairs flagged as degraded on the same traces under own-span and end-to-end "
+         "attribution, all campaign runs (post hoc, descriptive). A pair is one run and one "
+         "other service; a measurable pair has at least %s traces in the fault window"
+         % n["protocol_min_traces"], "analysis/final/" + F_SUM, S_REP)
+
+    F_DEN = "direction_denominators.csv"
+    den = pd.read_csv(os.path.join(FINAL, F_DEN))
+    den = den[den.app == "all"]
+    emit("tbl_ieee_direction", pd.DataFrame({
+        "Fault": den.fault_type, "Relation": den.relation.map(rel_label),
+        "Services with it": den.services_able, "Runs able": den.runs_able,
+        "None degraded": den.runs_able_none_degraded, "Pairs": den.pairs,
+        "Degraded": den.degraded}),
+         "Degraded pairs by relation to the faulted service, from the stored run records, "
+         "with the services and runs able to show each relation",
+         "analysis/final/" + F_DEN, S_REP)
+
+    # Containment audit: matching lines in the deployed source and configuration.
+    F_AUD = "containment_audit.csv"
+    aud = pd.read_csv(os.path.join(FINAL, F_AUD)).set_index(["app", "mechanism"]).matching_lines
+    hits = pd.read_csv(os.path.join(FINAL, "containment_audit_hits.csv"))
+    rt = hits[(hits.app == "socialnetwork") & (hits.mechanism == "retry")]
+    if not rt.text.str.contains("jaeger").all():
+        raise SystemExit("containment audit: a retry hit is not the tracer reconnect; "
+                         "read analysis/final/containment_audit_hits.csv")
+    both = lambda m: (aud["socialnetwork", m], aud["hotelreservation", m])  # noqa: E731
+    files = pd.read_csv(os.path.join(FINAL, F_AUD)).groupby("app").files_searched.max()
+    timeout = int(aud["socialnetwork", "gateway_client_timeout_ms"])
+    if int(aud["socialnetwork", "service_client_timeout_ms"]) != timeout:
+        raise SystemExit("containment audit: gateway and service timeouts differ")
+    rows = [("Files searched", files["socialnetwork"], files["hotelreservation"]),
+            ("Circuit breaker", *both("circuit_breaker")), ("Bulkhead", *both("bulkhead")),
+            ("Service mesh", *both("service_mesh")),
+            ("Retry or back-off", "%s (tracer reconnect)" % aud["socialnetwork", "retry"],
+             aud["hotelreservation", "retry"]),
+            ("Go per-call deadline", "not applicable", aud["hotelreservation", "call_deadline"]),
+            ("Configured client timeout", "%s ms" % format(timeout, ","), "none found")]
+    emit("tbl_ieee_containment", pd.DataFrame(
+        rows, columns=["Mechanism", "Social Network", "Hotel Reservation"]),
+         "Failure containment in the source and configuration each deployment runs: lines "
+         "matching a keyword search at the pinned benchmark commit",
+         "analysis/final/" + F_AUD, "analysis/final/containment_audit.py")
 
     # H2
     h = pd.DataFrame({

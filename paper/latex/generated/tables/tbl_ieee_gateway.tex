@@ -1,0 +1,26 @@
+\begin{table*}[!t]
+\centering
+\caption{Graph predictors against the gateway outcomes: error rate under kill faults and end-to-end $\Delta$p95 under latency faults, on Social Network (SN) and Hotel Reservation (HR, directional only). Values restate the locked exploratory family, corrected over its 66 testable tests; n/a marks a predictor constant in that application and an asterisk a test significant after correction}
+\label{tab:tbl_ieee_gateway}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{\makecell[lb]{Predictor}} & \textbf{\makecell[lb]{SN kill\\$\rho$}} & \textbf{\makecell[lb]{SN kill\\p (BH)}} & \textbf{\makecell[lb]{SN\\latency\\$\rho$}} & \textbf{\makecell[lb]{SN\\latency\\p (BH)}} & \textbf{\makecell[lb]{HR kill\\$\rho$}} & \textbf{\makecell[lb]{HR kill\\p (BH)}} & \textbf{\makecell[lb]{HR\\latency\\$\rho$}} & \textbf{\makecell[lb]{HR\\latency\\p (BH)}} \\
+\midrule
+Caller count \textit{X} & 0.027 & 1.0000 & \textminus{}0.174 & 0.9429 & 0.158 & 0.9588 & 0.316 & 0.9199 \\
+Hybrid metric HC & 0.786 & 0.0913 & 0.949 & 0.0033* & \textminus{}0.204 & 0.9588 & 0.204 & 0.9588 \\
+Degree & 0.652 & 0.1402 & 0.953 & 0.0033* & \textminus{}0.204 & 0.9588 & 0.204 & 0.9588 \\
+In-degree & 0.715 & 0.1042 & 0.535 & 0.3890 & n/a & n/a & n/a & n/a \\
+Out-degree & 0.310 & 0.7865 & 0.733 & 0.0913 & \textminus{}0.204 & 0.9588 & 0.204 & 0.9588 \\
+Betweenness & 0.229 & 0.9199 & 0.674 & 0.1166 & \textminus{}0.204 & 0.9588 & 0.204 & 0.9588 \\
+Closeness & 0.478 & 0.4620 & 0.253 & 0.9199 & 0.158 & 0.9588 & 0.316 & 0.9199 \\
+Eigenvector & n/a & n/a & n/a & n/a & 0.158 & 0.9588 & 0.316 & 0.9199 \\
+PageRank & 0.408 & 0.5784 & 0.280 & 0.8947 & 0.691 & 0.3697 & 0.564 & 0.5456 \\
+Composite rank & 0.726 & 0.0913 & 0.775 & 0.0913 & 0.450 & 0.7333 & 0.613 & 0.4643 \\
+Descendant count & 0.349 & 0.7279 & 0.751 & 0.0913 & \textminus{}0.204 & 0.9588 & 0.204 & 0.9588 \\
+Dominator subtree & \textminus{}0.108 & 0.9588 & 0.405 & 0.6120 & \textminus{}0.204 & 0.9588 & 0.204 & 0.9588 \\
+\bottomrule
+\end{tabular}
+\end{table*}

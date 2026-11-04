@@ -10,7 +10,7 @@ Tokens by category:
   URL                              10
   affiliation                       1
   marked in sentence              145
-  table cell                      811
+  table cell                      824
   table header                      0
   reference entry                  90
   section number                   89

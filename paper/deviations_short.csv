@@ -12,3 +12,4 @@ n,deviation,action
 11,Social Network latency drew on all spans,Server-only replay; no service-level change
 12,One latency run attempted twice,Only the completed attempt analysed
 13,Baseline window includes the load ramp-up,Disclosed; baseline gate found no anomalies
+14,Reported as a pilot; gateway outcomes made primary after results,Locked results kept and disclosed; no run changed

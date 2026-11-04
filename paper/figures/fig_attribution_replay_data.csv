@@ -1,0 +1,7 @@
+app,fault_type,relation,pairs,silent_pairs,measurable_pairs,own_flagged,own_flagged_measurable,own_flag_latency,own_flag_error,end_to_end_flagged,end_to_end_flagged_measurable,end_to_end_flag_latency,end_to_end_flag_error
+all,kill,ancestor,185,0,153,175,148,130,100,175,148,130,175
+all,kill,descendant,95,0,37,3,3,3,0,20,14,20,20
+all,kill,unrelated,570,1,398,2,2,2,0,305,192,255,305
+all,latency,ancestor,185,0,183,174,172,174,0,185,183,185,0
+all,latency,descendant,95,0,87,0,0,0,0,95,87,95,0
+all,latency,unrelated,570,0,554,0,0,0,0,480,464,480,0

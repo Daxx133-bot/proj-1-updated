@@ -66,10 +66,15 @@ TABLE_LAYOUT = {
                              spec=r"p{3.3cm}p{9.6cm}p{4.6cm}"),
     "tbl_ieee_commands": dict(wide=True, size="footnotesize",
                               spec=r"p{2.9cm}p{11.9cm}p{2.7cm}", mono={"Command"}),
-    "tbl_ieee_predictors_sn": dict(wide=True, size="scriptsize", spec="l" + "r" * 13, wrap=11,
+    "tbl_ieee_predictors_sn": dict(wide=True, size="scriptsize", spec="l" + "r" * 15, wrap=11,
                                    fit=True),
-    "tbl_ieee_predictors_hr": dict(wide=True, size="scriptsize", spec="l" + "r" * 13, wrap=11,
+    "tbl_ieee_predictors_hr": dict(wide=True, size="scriptsize", spec="l" + "r" * 15, wrap=11,
                                    fit=True),
+    "tbl_ieee_gateway": dict(wide=True, size="footnotesize", spec="l" + "r" * 8, wrap=8),
+    "tbl_ieee_attribution": dict(wide=True, size="footnotesize", spec="llrrrrrr", wrap=11),
+    "tbl_ieee_direction": dict(wide=False, size="scriptsize", spec="llrrrrr", wrap=9),
+    "tbl_ieee_containment": dict(wide=False, size="footnotesize",
+                                 spec=r"p{3.3cm}p{2.3cm}p{2.1cm}"),
     "tbl_ieee_primary": dict(wide=True, size="scriptsize",
                              spec=r"lllrrllrp{2.3cm}rlp{2.0cm}", wrap=12),
     "tbl_ieee_families": dict(wide=True, size="footnotesize",
@@ -112,6 +117,7 @@ ALLOWED_DIGITS = [
     (r"\bp9[59]\b", "percentile names p95 and p99"),
     (r"\b95\\%", "the conventional 95% confidence level"),
     (r"\bH1b?\b|\bH2\b", "hypothesis labels"),
+    (r"\bRQ[1-3]\b", "research question labels"),
     (r"\bS[1-3]\b", "supplementary file names S1 to S3"),
     (r"\bWSL2\b", "product name"),
     (r"\bCC BY \d\.\d\b", "licence name and version"),
@@ -169,7 +175,8 @@ def cell_tex(s, mono=False):
                lambda m: r"$%s\times10^{%s%s}$" % (m.group(1), "-" if m.group(2) == "-" else "",
                                                    m.group(3)), s)
     s = s.replace("<", r"$<$").replace(">", r"$>$")
-    for a, b in (("ρ", r"$\rho$"), ("≤", r"$\leq$"), ("−", r"\textminus{}"), ("×", r"$\times$")):
+    for a, b in (("ρ", r"$\rho$"), ("≤", r"$\leq$"), ("−", r"\textminus{}"), ("×", r"$\times$"),
+                 ("Δ", r"$\Delta$")):
         s = s.replace(a, b)
     return s
 

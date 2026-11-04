@@ -590,6 +590,94 @@ def fig_weight_sensitivity():
          "analysis/final/weight_sensitivity.csv", "analysis/final/weight_sensitivity.csv",
          "paper/make_figures.py")
 
+def fig_attribution_replay():
+    """Share of pairs flagged under each attribution scope, from the post hoc replay."""
+    s = pd.read_csv(os.path.join(FINAL, "attribution_replay_summary.csv"))
+    s = s[(s.app == "all") & (s.fault_type != "all")]
+    s.to_csv(os.path.join(OUT, "fig_attribution_replay_data.csv"), index=False)
+    rels = (("ancestor", "callers"), ("descendant", "callees"), ("unrelated", "unrelated"))
+    scopes = ((-0.2, "own_flagged", "#2c6fbb", "", "own spans of the service"),
+              (0.2, "end_to_end_flagged", "#c0392b", "///", "end-to-end root span of the trace"))
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0), sharey=True)
+    x = np.arange(len(rels))
+    for ax, ft in zip(axes, ("kill", "latency")):
+        g = s[s.fault_type == ft].set_index("relation")
+        for off, col, color, hatch, label in scopes:
+            share = [100.0 * g.loc[r, col] / g.loc[r, "pairs"] for r, _ in rels]
+            ax.bar(x + off, share, width=0.36, color=color, hatch=hatch, edgecolor="black",
+                   linewidth=0.6, label=label)
+            for xi, h, (r, _) in zip(x, share, rels):
+                # Labels are wider than bars, so each one grows away from its neighbour.
+                ax.text(xi + off + (0.17 if off < 0 else -0.17), h + 2,
+                        "%d/%d" % (g.loc[r, col], g.loc[r, "pairs"]),
+                        ha="right" if off < 0 else "left", va="bottom", fontsize=7)
+        ax.set_xticks(x)
+        ax.set_xticklabels([lab for _, lab in rels], fontsize=9)
+        ax.set_xlim(-0.78, 2.78)
+        ax.set_ylim(0, 118)
+        ax.set_title("%s faults" % ft, fontsize=10)
+        ax.grid(axis="y", alpha=0.25, lw=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("pairs flagged as degraded (%)", fontsize=9)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=2, fontsize=9,
+               frameon=False)
+    save(fig, "fig_attribution_replay",
+         "Share of run-service pairs flagged as degraded under own-span and end-to-end "
+         "attribution, on the same traces, by relation to the faulted service",
+         "paper/figures/fig_attribution_replay_data.csv",
+         "analysis/final/attribution_replay_summary.csv",
+         "analysis/final/attribution_direction_replay.py")
+
+
+def fig_gateway_outcomes(svc):
+    """Social Network service medians against the gateway outcomes, for two predictors."""
+    d = svc[(svc.app == "socialnetwork") & (svc.in_analysis_set)]
+    exp = pd.read_csv(os.path.join(FINAL, "exploratory_family.csv"))
+    d[["service", "fault_type", "ancestor_count", "hybrid_criticality", "delta_error_rate",
+       "delta_p95_ms"]].to_csv(os.path.join(OUT, "fig_gateway_outcomes_data.csv"), index=False)
+    columns = (("kill", "delta_error_rate", "gateway error rate (kill)"),
+               ("latency", "delta_p95_ms", "gateway Δp95, ms (latency)"))
+    rows = (("ancestor_count", "caller count X"), ("hybrid_criticality", "hybrid metric HC"))
+
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.2), sharey="col")
+    for i, (pred, xlabel) in enumerate(rows):
+        for j, (ft, outcome, ylabel) in enumerate(columns):
+            ax = axes[i][j]
+            g = d[d.fault_type == ft].sort_values("service")
+            t = exp[(exp.architecture == "socialnetwork") & (exp.fault_type == ft) &
+                    (exp.outcome == outcome) & (exp.predictor == pred)].iloc[0]
+            # The caller count takes few values, so tied points are spread sideways.
+            spread = np.linspace(-0.07, 0.07, len(g)) if pred == "ancestor_count" else 0 * g[pred]
+            xs = g[pred].to_numpy() + np.asarray(spread)
+            is_cp = (g.service == "compose-post-service").to_numpy()
+            ax.scatter(xs[~is_cp], g[outcome].to_numpy()[~is_cp], s=45, color="#2c6fbb",
+                       edgecolor="white", linewidth=0.6, zorder=3)
+            ax.scatter(xs[is_cp], g[outcome].to_numpy()[is_cp], s=70, marker="D",
+                       color="#c0392b", edgecolor="black", linewidth=0.8, zorder=4)
+            # The label sits on the side of the point that faces the middle of the panel.
+            left = pred != "ancestor_count"
+            ax.annotate("compose-post", (xs[is_cp][0], g[outcome].to_numpy()[is_cp][0]),
+                        textcoords="offset points", xytext=(-7, -3) if left else (6, 5),
+                        ha="right" if left else "left", fontsize=8)
+            ax.set_title(("ρ = %.3f, adjusted p = %.4f" % (t.spearman_rho, t.p_bh_adjusted)
+                          ).replace("-", "−"), fontsize=9)
+            if pred == "ancestor_count":
+                ax.set_xticks(sorted(g[pred].unique()))
+            ax.set_xlabel(xlabel, fontsize=9)
+            ax.set_ylabel(ylabel, fontsize=9)
+            ax.tick_params(labelsize=8)
+            ax.grid(alpha=0.25, lw=0.6)
+            ax.set_axisbelow(True)
+    fig.tight_layout()
+    save(fig, "fig_gateway_outcomes",
+         "Social Network service medians of the gateway outcomes against caller count and "
+         "the hybrid metric",
+         "paper/figures/fig_gateway_outcomes_data.csv",
+         "analysis/final/service_level_data.csv + exploratory_family.csv", RCA)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     svc = pd.read_csv(os.path.join(FINAL, "service_level_data.csv"))
@@ -605,6 +693,8 @@ def main():
     fig_service_graph("socialnetwork", "sn", "Social Network")
     fig_service_graph("hotelreservation", "hr", "Hotel Reservation")
     fig_weight_sensitivity()
+    fig_attribution_replay()
+    fig_gateway_outcomes(svc)
 
     pd.DataFrame(INDEX).to_csv(os.path.join(OUT, "figures_index.csv"), index=False)
     print("wrote %d figures and figures_index.csv" % len(INDEX))

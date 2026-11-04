@@ -575,6 +575,102 @@ Ready to drop into the paper. Every row is traceable to the amendment log in `PR
 
 **Record:** section 7 as written; this file
 
+### Deviation 9 — Primary test's raw p superseded by exact enumeration (Monte-Carlo -> exact)
+
+- **Date:** 2026-09-28
+- **Stage:** after the confirmatory analysis was complete and committed
+- **Detected by:** the analyst, while reconciling the reported raw p against an independent recomputation
+- **Outcome affected:** raw and BH-adjusted p-values only; no rho, CI, effect size, outcome or verdict changed
+- **Runs invalidated:** 0
+
+**What happened.** The Social Network tests used 10,000 Monte-Carlo permutations because 11! = 39,916,800 exceeded the enumeration limit in fast_stats. That limit was avoidable: the permutation null distribution of Spearman's rho depends only on the two rank vectors, so permuting the vector with MORE ties enumerates the identical null distribution from far fewer distinct arrangements. For the primary test the predictor's tie structure reduces 39,916,800 permutations to 9,240 distinct arrangements. The exact raw p is 64/9,240 = 0.00692641; the locked Monte-Carlo value was 0.0080. An intermediate supplementary note (blind_recompute.md) quoted 0.006883 from 2,000,000 Monte-Carlo pairings and called it high-resolution; that too is an estimate, not the exact value, and is superseded here.
+
+**What changed.** Nothing in the locked analysis. The exact p-values and a BH-FDR rerun using them are written to a separate supplementary file, analysis/final/exact_p_supplement.csv, which refines 43 of the 44 confirmatory tests (the 44th has an undefined p, its predictor being constant). The primary test's BH-adjusted p moves from 0.3451 to 0.3048. The verdict is unchanged: 0 of 44 confirmatory tests significant at q = 0.05, before and after. No locked output was overwritten or regenerated. This is a precision refinement of p-values already computed, not a new test, a new hypothesis or a re-analysis, and it was carried out with the confirmatory result already known -- it could not have changed which hypothesis was tested.
+
+**Disposition of affected runs.** not applicable
+
+**Record:** PREREGISTRATION.md section 12 deviation 9; analysis/final/exact_p_supplement.csv and .md
+
+### Deviation 10 — Preregistered cross-architecture weight-tuning protocol not executed; inherited weights used
+
+- **Date:** 2026-10-06
+- **Stage:** in code before the lock; first recorded after the lock and after the campaign data had been analysed
+- **Detected by:** read-only verification of the repository against the locked preregistration
+- **Outcome affected:** the hybrid_criticality predictor (H1b and every comparator test using it); no outcome measurement
+- **Runs invalidated:** 0
+
+**What happened.** Section 3 of the locked preregistration fixed a cross-architecture weight protocol: tune (w_in, w_out, w_btw) on Social Network over a 0.05 grid, freeze the result to centrality/output/tuned_weights.lock.json, and evaluate once on Hotel Reservation. It was not executed; no lockfile exists. The analysis instead used FIXED_WEIGHTS = (0.4, 0.4, 0.2) from centrality/metric_constants.py, whose own changelog states that they were carried over from the previous implementation's default, which centrality/compute_centrality.py documents as optimised empirically via hybrid_weight_optimizer.py on the withdrawn dataset. They are therefore not a priori. Timeline from git: metric_constants.py created at 9e4bda4 (2026-09-23); the v1 draft preregistration (6e598ce) left the choice between cross-arch and fixed weights as open question 1, and no decision on it is recorded anywhere; FIXED_WEIGHTS was wired into tools/build_predictor_table.py at d755a23 (2026-09-24 23:53 UTC); preregistration v3 nevertheless kept cross-arch in section 3 and was locked at 95d37e5 (2026-09-26 04:17 UTC); the confirmatory analysis (dc03920, 2026-09-27 16:34 UTC) used the fixed weights without noting the discrepancy, and the manuscript drafts described the weights as set a priori and never fitted. The departure was in place in code before the lock and before any campaign data existed, but it was not acknowledged until this entry, which was written after the lock and after the campaign data had been analysed.
+
+**What changed.** Nothing in any locked output, and the weights were not re-tuned on campaign data. README.md, the method and audit-disclosure drafts and the claims ledger now state that the weights were inherited from an empirical search in the withdrawn analysis, are not a priori, and were not re-tuned. The numbers.csv id hybrid_weights_tuned, which only tested whether a lockfile exists, is renamed hybrid_weights_lockfile_exists, and hybrid_weights_reoptimised_on_campaign is added. Direction of possible bias: the original search was designed to favour the metric, so the inherited weights are unlikely to explain a failure to find an association.
+
+**Disposition of affected runs.** not applicable
+
+**Record:** PREREGISTRATION.md section 12 deviation 10; centrality/metric_constants.py CHANGELOG
+
+### Deviation 11 — Social Network per-service latency used all of a service's spans, recorded as server spans
+
+- **Date:** 2026-10-06
+- **Stage:** found after the analysis was complete; sensitivity replay run post hoc
+- **Detected by:** read-only verification of select_spans against the persisted spans
+- **Outcome affected:** Social Network ancestor/descendant/unrelated affected counts and T_rec (measurement scope); replay shows no service-level change in the affected counts
+- **Runs invalidated:** 0
+
+**What happened.** measurement.metrics_collector.select_spans selects a service's server spans by the span.kind tag and, when a service's spans carry no such tag, falls back to all of that service's spans. No Social Network span carries span.kind (the C++ Jaeger client does not emit it), so every Social Network per-service sample used the fallback: 2,598 of 2,598 baseline and fault-window samples in the persisted spans, and by construction every recovery-probe sample. 268,839 of the 540,433 spans selected (49.7%) were *_client spans, which measure a callee's latency as observed by the caller -- the re-attribution section 6.1 was written to exclude. The run records nonetheless label every such sample scope = 'service_server_spans:<service>' and carry no fallback flag. The existence of the fallback was disclosed in section 6.1 and the method draft; that it applied to every Social Network sample, and the mislabelled scope, were not. Hotel Reservation spans carry span.kind; 0 of 1,168 of its samples fell back.
+
+**What changed.** Nothing in the measurement code or any stored outcome. analysis/final/sn_server_only_replay.py replays the blast-radius rule for all 110 Social Network runs from their persisted spans with per-service latency restricted to *_server operations; nginx-web-server, whose operations are HTTP routes, keeps the existing handling. Degradation and error-rate rules unchanged. Validated first: the existing rule reproduces the stored ancestor/descendant/unrelated counts for 70 of 70 Hotel Reservation runs and 109 of 110 Social Network runs. Result: against the existing-rule replay of the same bytes, 2 of 110 runs change (compose-post-service kill rep 3, descendants 2 -> 1; post-storage-service latency rep 3, ancestors 3 -> 4); no service-level median changes, so the Social Network primary test is unchanged for both fault types (rho 0.785119, exact p 0.00692641), and user-service still registers 2 of its 4 ancestors in all 10 of its runs. Recovery-probe windows were not persisted, so Social Network T_rec cannot be replayed and stands as measured under the fallback.
+
+**Disposition of affected runs.** No run reset or re-collected. Stored outcomes retained; the replay is a post-hoc sensitivity analysis in separate files.
+
+**Record:** PREREGISTRATION.md section 12 deviation 11; analysis/final/sn_server_only_replay.py, .csv, _tests.csv and .md
+
+### Deviation 12 — hotelreservation|rate|latency|1 attempted twice; first attempt's spans persisted without a run record
+
+- **Date:** 2026-10-06
+- **Stage:** during the campaign (2026-09-26); first documented 2026-10-06
+- **Detected by:** read-only verification of the manifest against data/spans
+- **Outcome affected:** none
+- **Runs invalidated:** 0
+
+**What happened.** data/campaign/manifest.json records attempts = 2 for hotelreservation|rate|latency|1. The first attempt ran after the geo|latency|1 failure and stack restore (06:19 UTC), injected its netem fault, and persisted its baseline and fault-window spans (data/spans/spans_hotelreservation_rate_latency_rep1_20260926T062355Z_*.json.gz). It was interrupted during its recovery probe when the campaign was stopped for the defect that became amendment 2 (data/campaign/campaign_stdout.log ends inside that probe) and wrote no run record. After the restart at 06:31:48 UTC the run was attempted again and completed at 06:45:05 UTC; that second attempt is the only record analysed. The interrupted attempt was not listed among amendment 2's resets, in the quarantine log, or in this table.
+
+**What changed.** Nothing. The first attempt's outcome was never computed or used. Its span files remain in data/spans/ and are identified here so they are not mistaken for an analysed run.
+
+**Disposition of affected runs.** Second attempt retained. Every stack was brought down and the Hotel Reservation stack brought back up at 06:31:48 UTC between the two attempts, so the first attempt's fault cannot have carried into the second.
+
+**Record:** PREREGISTRATION.md section 12 deviation 12; data/campaign/manifest.json; data/campaign/progress.log; data/campaign/campaign_stdout.log
+
+### Deviation 13 — Baseline window includes the load ramp-up
+
+- **Date:** 2026-10-20
+- **Stage:** found during manuscript preparation, after the analysis
+- **Detected by:** read-only comparison of the runner code with the manuscript text, 2026-10-20
+- **Outcome affected:** none known; the size of any ramp-up effect on the baselines was not measured
+- **Runs invalidated:** 0
+
+**What happened.** The baseline percentiles are computed over the first 60 s after the load generator starts, including its ramp-up: tools/run_pilot.py one_run sleeps for the warm-up and then takes the baseline over the preceding window of the same length. The locked plan (section 8) describes a 60 s warm-up followed by a baseline. Earlier manuscript text described a separate baseline after the warm-up, which the code does not do.
+
+**What changed.** Nothing in any locked output, stored outcome or the measurement code. The manuscript now describes the window as computed and lists the difference as a threat to validity. The baseline-sanity gate, which compares each run's fault-free baseline with the rest of the campaign, found no anomalous baselines.
+
+**Disposition of affected runs.** not applicable
+
+**Record:** PREREGISTRATION.md section 12 deviation 13; paper/CLAIMS_LEDGER.md 13.3
+
+### Deviation 14 — Reported as a methodological pilot; gateway outcomes designated primary after the results were known
+
+- **Date:** 2026-11-04
+- **Stage:** after the analysis was complete, on review of the manuscript
+- **Detected by:** review of the manuscript, 2026-11-04
+- **Outcome affected:** none; which outcomes the manuscript leads with changes, and no value does
+- **Runs invalidated:** 0
+
+**What happened.** Review of the manuscript objected that the locked primary test correlates ancestor_count with ancestor_affected_count, an outcome that counts a subset of its own predictor, and that 18 services on one host in one benchmark suite cannot carry general claims. It asked for an outcome independent of the graph, for the dataset to be expanded or the paper reframed as a pilot, for containment to be added or the claims limited, and for the attribution and direction findings to lead. Expanding the campaign was declined as too long for the schedule, so no run was added.
+
+**What changed.** The manuscript reports the gateway error rate under kill faults and the gateway end-to-end p95 under latency faults as its primary outcomes. Both were already in the locked exploratory family; their statistics and correction are unchanged and they carry no confirmatory weight. H1 and H2 stay reported with their locked verdicts and are no longer read as evidence about failure impact. analysis/final/attribution_direction_replay.py (post hoc, descriptive) replays both attribution scopes on all 180 runs and gives the direction finding its denominators. analysis/final/containment_audit.py records that the deployments have no failure containment, and the claims are limited to such deployments. The earlier advice to rank services by callers is withdrawn, because it does not hold against these outcomes. No stored outcome, locked output or run changed.
+
+**Disposition of affected runs.** not applicable
+
+**Record:** PREREGISTRATION.md section 12 deviation 14; paper/CLAIMS_LEDGER.md section 15
+
 Source: `deviations.csv`.
 
 ## 11. Output index
@@ -585,7 +681,7 @@ Source: `deviations.csv`.
 | `analysis/final/compose_post_service.csv` | 2 rows |
 | `analysis/final/confirmatory_family_kill.csv` | 44 rows |
 | `analysis/final/degenerate_predictors.csv` | 24 rows |
-| `analysis/final/deviations.csv` | 8 rows |
+| `analysis/final/deviations.csv` | 14 rows |
 | `analysis/final/exploratory_family.csv` | 154 rows |
 | `analysis/final/h1b_hybrid_metric.csv` | 4 rows |
 | `analysis/final/integrity_checks.csv` | 10 rows |

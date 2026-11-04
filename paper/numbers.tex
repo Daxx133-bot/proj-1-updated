@@ -1,6 +1,6 @@
 %% paper/numbers.tex -- AUTO-GENERATED from paper/numbers.csv. DO NOT EDIT.
 %% Regenerate: python paper/build_numbers.py && python paper/emit_macros.py
-% Generated at repository commit cb6eef1. 606 macros.
+% Generated at repository commit 295f93e. 956 macros.
 
 % Total fault-injection runs in the final campaign (analysis/final/run_level_data.csv)
 \newcommand{\NumCampaignRunsTotal}{180}
@@ -455,7 +455,7 @@
 % The single run with a nonzero unrelated_affected_count (analysis/final/run_level_data.csv)
 \newcommand{\NumUnrelatedAffectedExceptionRun}{hotelreservation/profile/kill/rep4}
 % Deviations from the preregistration, total (analysis/final/deviations.csv)
-\newcommand{\NumDeviationsTotal}{13}
+\newcommand{\NumDeviationsTotal}{14}
 % Campaign runs invalidated across all deviations (analysis/final/deviations.csv)
 \newcommand{\NumDeviationsRunsInvalidated}{17}
 % Deviations found before any campaign data existed (analysis/final/deviations.csv)
@@ -649,7 +649,7 @@
 % Runs invalidated and re-collected under deviation 4 (analysis/final/deviations.csv)
 \newcommand{\NumDeviationFourRunsInvalidated}{11}
 % Deviations that invalidated no runs (analysis/final/deviations.csv)
-\newcommand{\NumDeviationsNoData}{10}
+\newcommand{\NumDeviationsNoData}{11}
 % Deviations that invalidated at least one run (analysis/final/deviations.csv)
 \newcommand{\NumDeviationsWithData}{3}
 % Elapsed time from the first CAMPAIGN START in the progress log (the pre-launch rehearsal) to the last kept run's end-timestamp (data/campaign/progress.log; analysis/final/run_level_data.csv)
@@ -1214,3 +1214,703 @@
 \newcommand{\NumWsHrKillErrTripletsRhoAboveReported}{0}
 % Weight sensitivity: ancestor_affected_count results identical under kill and latency faults (Social Network) (analysis/final/weight_sensitivity.csv)
 \newcommand{\NumWsAncIdenticalAcrossFaults}{yes}
+% Runs able to show a degraded service in this relation: ancestor, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllAncRunsAble}{180}
+% Runs whose faulted service has no service in this relation: ancestor, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllAncRunsUnable}{0}
+% Able runs with none degraded in this relation: ancestor, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllAncRunsNone}{0}
+% Faulted services having this relation at all: ancestor, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllAncServices}{18}
+% Run-service pairs in this relation: ancestor, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllAncPairs}{370}
+% Degraded run-service pairs: ancestor, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllAncDegraded}{349}
+% Runs able to show a degraded service in this relation: descendant, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllDescRunsAble}{60}
+% Runs whose faulted service has no service in this relation: descendant, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllDescRunsUnable}{120}
+% Able runs with none degraded in this relation: descendant, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllDescRunsNone}{59}
+% Faulted services having this relation at all: descendant, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllDescServices}{6}
+% Run-service pairs in this relation: descendant, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllDescPairs}{190}
+% Degraded run-service pairs: descendant, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllDescDegraded}{2}
+% Runs able to show a degraded service in this relation: unrelated, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllUnrelRunsAble}{170}
+% Runs whose faulted service has no service in this relation: unrelated, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllUnrelRunsUnable}{10}
+% Able runs with none degraded in this relation: unrelated, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllUnrelRunsNone}{169}
+% Faulted services having this relation at all: unrelated, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllUnrelServices}{17}
+% Run-service pairs in this relation: unrelated, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllUnrelPairs}{1140}
+% Degraded run-service pairs: unrelated, all faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirAllUnrelDegraded}{2}
+% Runs able to show a degraded service in this relation: ancestor, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillAncRunsAble}{90}
+% Runs whose faulted service has no service in this relation: ancestor, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillAncRunsUnable}{0}
+% Able runs with none degraded in this relation: ancestor, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillAncRunsNone}{0}
+% Faulted services having this relation at all: ancestor, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillAncServices}{18}
+% Run-service pairs in this relation: ancestor, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillAncPairs}{185}
+% Degraded run-service pairs: ancestor, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillAncDegraded}{175}
+% Runs able to show a degraded service in this relation: descendant, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillDescRunsAble}{30}
+% Runs whose faulted service has no service in this relation: descendant, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillDescRunsUnable}{60}
+% Able runs with none degraded in this relation: descendant, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillDescRunsNone}{29}
+% Faulted services having this relation at all: descendant, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillDescServices}{6}
+% Run-service pairs in this relation: descendant, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillDescPairs}{95}
+% Degraded run-service pairs: descendant, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillDescDegraded}{2}
+% Runs able to show a degraded service in this relation: unrelated, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillUnrelRunsAble}{85}
+% Runs whose faulted service has no service in this relation: unrelated, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillUnrelRunsUnable}{5}
+% Able runs with none degraded in this relation: unrelated, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillUnrelRunsNone}{84}
+% Faulted services having this relation at all: unrelated, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillUnrelServices}{17}
+% Run-service pairs in this relation: unrelated, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillUnrelPairs}{570}
+% Degraded run-service pairs: unrelated, kill faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirKillUnrelDegraded}{2}
+% Runs able to show a degraded service in this relation: ancestor, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatAncRunsAble}{90}
+% Runs whose faulted service has no service in this relation: ancestor, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatAncRunsUnable}{0}
+% Able runs with none degraded in this relation: ancestor, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatAncRunsNone}{0}
+% Faulted services having this relation at all: ancestor, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatAncServices}{18}
+% Run-service pairs in this relation: ancestor, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatAncPairs}{185}
+% Degraded run-service pairs: ancestor, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatAncDegraded}{174}
+% Runs able to show a degraded service in this relation: descendant, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatDescRunsAble}{30}
+% Runs whose faulted service has no service in this relation: descendant, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatDescRunsUnable}{60}
+% Able runs with none degraded in this relation: descendant, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatDescRunsNone}{30}
+% Faulted services having this relation at all: descendant, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatDescServices}{6}
+% Run-service pairs in this relation: descendant, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatDescPairs}{95}
+% Degraded run-service pairs: descendant, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatDescDegraded}{0}
+% Runs able to show a degraded service in this relation: unrelated, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatUnrelRunsAble}{85}
+% Runs whose faulted service has no service in this relation: unrelated, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatUnrelRunsUnable}{5}
+% Able runs with none degraded in this relation: unrelated, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatUnrelRunsNone}{85}
+% Faulted services having this relation at all: unrelated, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatUnrelServices}{17}
+% Run-service pairs in this relation: unrelated, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatUnrelPairs}{570}
+% Degraded run-service pairs: unrelated, latency faults, stored run records (analysis/final/direction_denominators.csv)
+\newcommand{\NumDirLatUnrelDegraded}{0}
+% Callee pairs contributed by compose-post-service runs (analysis/final/run_level_data.csv)
+\newcommand{\NumDirComposepostDescPairs}{100}
+% Pairs: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncPairs}{370}
+% Pairs with enough traces in the fault window: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncMeasurable}{336}
+% Pairs with no trace in the fault window: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncSilent}{0}
+% Flagged under own-span attribution: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncOwn}{349}
+% Flagged under end-to-end attribution: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncETwoe}{360}
+% Measurable pairs flagged under own-span attribution: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncOwnMeas}{320}
+% Measurable pairs flagged under end-to-end attribution: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncETwoeMeas}{331}
+% Pairs the own-span latency indicator flagged: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncOwnByLat}{304}
+% Pairs the own-span error indicator flagged: ancestor, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllAncOwnByErr}{100}
+% Pairs: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescPairs}{190}
+% Pairs with enough traces in the fault window: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescMeasurable}{124}
+% Pairs with no trace in the fault window: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescSilent}{0}
+% Flagged under own-span attribution: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescOwn}{3}
+% Flagged under end-to-end attribution: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescETwoe}{115}
+% Measurable pairs flagged under own-span attribution: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescOwnMeas}{3}
+% Measurable pairs flagged under end-to-end attribution: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescETwoeMeas}{101}
+% Pairs the own-span latency indicator flagged: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescOwnByLat}{3}
+% Pairs the own-span error indicator flagged: descendant, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllDescOwnByErr}{0}
+% Pairs: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelPairs}{1140}
+% Pairs with enough traces in the fault window: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelMeasurable}{952}
+% Pairs with no trace in the fault window: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelSilent}{1}
+% Flagged under own-span attribution: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelOwn}{2}
+% Flagged under end-to-end attribution: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelETwoe}{785}
+% Measurable pairs flagged under own-span attribution: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelOwnMeas}{2}
+% Measurable pairs flagged under end-to-end attribution: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelETwoeMeas}{656}
+% Pairs the own-span latency indicator flagged: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelOwnByLat}{2}
+% Pairs the own-span error indicator flagged: unrelated, all faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpAllUnrelOwnByErr}{0}
+% Pairs: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncPairs}{185}
+% Pairs with enough traces in the fault window: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncMeasurable}{153}
+% Pairs with no trace in the fault window: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncSilent}{0}
+% Flagged under own-span attribution: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncOwn}{175}
+% Flagged under end-to-end attribution: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncETwoe}{175}
+% Measurable pairs flagged under own-span attribution: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncOwnMeas}{148}
+% Measurable pairs flagged under end-to-end attribution: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncETwoeMeas}{148}
+% Pairs the own-span latency indicator flagged: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncOwnByLat}{130}
+% Pairs the own-span error indicator flagged: ancestor, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillAncOwnByErr}{100}
+% Pairs: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescPairs}{95}
+% Pairs with enough traces in the fault window: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescMeasurable}{37}
+% Pairs with no trace in the fault window: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescSilent}{0}
+% Flagged under own-span attribution: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescOwn}{3}
+% Flagged under end-to-end attribution: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescETwoe}{20}
+% Measurable pairs flagged under own-span attribution: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescOwnMeas}{3}
+% Measurable pairs flagged under end-to-end attribution: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescETwoeMeas}{14}
+% Pairs the own-span latency indicator flagged: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescOwnByLat}{3}
+% Pairs the own-span error indicator flagged: descendant, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillDescOwnByErr}{0}
+% Pairs: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelPairs}{570}
+% Pairs with enough traces in the fault window: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelMeasurable}{398}
+% Pairs with no trace in the fault window: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelSilent}{1}
+% Flagged under own-span attribution: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelOwn}{2}
+% Flagged under end-to-end attribution: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelETwoe}{305}
+% Measurable pairs flagged under own-span attribution: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelOwnMeas}{2}
+% Measurable pairs flagged under end-to-end attribution: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelETwoeMeas}{192}
+% Pairs the own-span latency indicator flagged: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelOwnByLat}{2}
+% Pairs the own-span error indicator flagged: unrelated, kill faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpKillUnrelOwnByErr}{0}
+% Pairs: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncPairs}{185}
+% Pairs with enough traces in the fault window: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncMeasurable}{183}
+% Pairs with no trace in the fault window: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncSilent}{0}
+% Flagged under own-span attribution: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncOwn}{174}
+% Flagged under end-to-end attribution: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncETwoe}{185}
+% Measurable pairs flagged under own-span attribution: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncOwnMeas}{172}
+% Measurable pairs flagged under end-to-end attribution: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncETwoeMeas}{183}
+% Pairs the own-span latency indicator flagged: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncOwnByLat}{174}
+% Pairs the own-span error indicator flagged: ancestor, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatAncOwnByErr}{0}
+% Pairs: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescPairs}{95}
+% Pairs with enough traces in the fault window: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescMeasurable}{87}
+% Pairs with no trace in the fault window: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescSilent}{0}
+% Flagged under own-span attribution: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescOwn}{0}
+% Flagged under end-to-end attribution: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescETwoe}{95}
+% Measurable pairs flagged under own-span attribution: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescOwnMeas}{0}
+% Measurable pairs flagged under end-to-end attribution: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescETwoeMeas}{87}
+% Pairs the own-span latency indicator flagged: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescOwnByLat}{0}
+% Pairs the own-span error indicator flagged: descendant, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatDescOwnByErr}{0}
+% Pairs: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelPairs}{570}
+% Pairs with enough traces in the fault window: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelMeasurable}{554}
+% Pairs with no trace in the fault window: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelSilent}{0}
+% Flagged under own-span attribution: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelOwn}{0}
+% Flagged under end-to-end attribution: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelETwoe}{480}
+% Measurable pairs flagged under own-span attribution: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelOwnMeas}{0}
+% Measurable pairs flagged under end-to-end attribution: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelETwoeMeas}{464}
+% Pairs the own-span latency indicator flagged: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelOwnByLat}{0}
+% Pairs the own-span error indicator flagged: unrelated, latency faults, replay of the persisted spans (analysis/final/attribution_replay_summary.csv)
+\newcommand{\NumRpLatUnrelOwnByErr}{0}
+% Runs with a callee flagged, own attribution (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpRunsDescOwn}{2}
+% Runs with an unrelated service flagged, own attribution (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpRunsUnrelOwn}{1}
+% Runs with a callee flagged, end_to_end attribution (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpRunsDescETwoe}{45}
+% Runs with an unrelated service flagged, end_to_end attribution (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpRunsUnrelETwoe}{150}
+% Latest start of a span by the killed service, seconds into the fault window, over all kill runs (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpKillLastSpanMaxS}{6.7}
+% Shortest fault window over all kill runs (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpKillWindowMinS}{32.4}
+% socialnetwork runs whose own-span replay reproduces the stored ancestor, descendant and unrelated counts (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpSnOwnMatch}{109}
+% hotelreservation runs whose own-span replay reproduces the stored ancestor, descendant and unrelated counts (analysis/final/attribution_replay_runs.csv)
+\newcommand{\NumRpHrOwnMatch}{70}
+% Containment audit, socialnetwork: circuit_breaker; circuit.?break|hystrix|resilience4j|gobreaker (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnCircuitBreaker}{0}
+% Containment audit, socialnetwork: bulkhead; bulkhead (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnBulkhead}{0}
+% Containment audit, socialnetwork: service_mesh; \bistio\b|\benvoy\b|\blinkerd\b (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnServiceMesh}{0}
+% Containment audit, socialnetwork: retry; \bretry|\bretries|\bretrying|backoff|back-off (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnRetry}{1}
+% Containment audit, socialnetwork: call_deadline; context\.WithTimeout|context\.WithDeadline|grpc\.WithTimeout (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnCallDeadline}{0}
+% Containment audit, hotelreservation: circuit_breaker; circuit.?break|hystrix|resilience4j|gobreaker (analysis/final/containment_audit.csv)
+\newcommand{\NumCaHrCircuitBreaker}{0}
+% Containment audit, hotelreservation: bulkhead; bulkhead (analysis/final/containment_audit.csv)
+\newcommand{\NumCaHrBulkhead}{0}
+% Containment audit, hotelreservation: service_mesh; \bistio\b|\benvoy\b|\blinkerd\b (analysis/final/containment_audit.csv)
+\newcommand{\NumCaHrServiceMesh}{0}
+% Containment audit, hotelreservation: retry; \bretry|\bretries|\bretrying|backoff|back-off (analysis/final/containment_audit.csv)
+\newcommand{\NumCaHrRetry}{0}
+% Containment audit, hotelreservation: call_deadline; context\.WithTimeout|context\.WithDeadline|grpc\.WithTimeout (analysis/final/containment_audit.csv)
+\newcommand{\NumCaHrCallDeadline}{0}
+% Containment audit, socialnetwork: service_client_timeout_ms; distinct timeout_ms in config/service-config.json (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnServiceClientTimeoutMs}{10000}
+% Containment audit, socialnetwork: gateway_client_timeout_ms; default timeout in lua-thrift/GenericObjectPool.lua (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnGatewayClientTimeoutMs}{10000}
+% Deployed files searched by the containment audit, socialnetwork (analysis/final/containment_audit.csv)
+\newcommand{\NumCaSnFiles}{76}
+% Deployed files searched by the containment audit, hotelreservation (analysis/final/containment_audit.csv)
+\newcommand{\NumCaHrFiles}{53}
+% rho: ancestor_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillXRho}{0.027}
+% BH-adjusted p: ancestor_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillXBh}{1.0000}
+% CI lower bound: ancestor_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillXLo}{-0.556}
+% CI upper bound: ancestor_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillXHi}{0.740}
+% rho: hybrid_criticality against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillHcRho}{0.786}
+% BH-adjusted p: hybrid_criticality against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillHcBh}{0.0913}
+% CI lower bound: hybrid_criticality against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillHcLo}{0.472}
+% CI upper bound: hybrid_criticality against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillHcHi}{0.972}
+% rho: degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDegreeRho}{0.652}
+% BH-adjusted p: degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDegreeBh}{0.1402}
+% CI lower bound: degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDegreeLo}{0.042}
+% CI upper bound: degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDegreeHi}{0.882}
+% rho: in_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillIndegRho}{0.715}
+% BH-adjusted p: in_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillIndegBh}{0.1042}
+% CI lower bound: in_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillIndegLo}{0.179}
+% CI upper bound: in_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillIndegHi}{0.924}
+% rho: out_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillOutdegRho}{0.310}
+% BH-adjusted p: out_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillOutdegBh}{0.7865}
+% CI lower bound: out_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillOutdegLo}{-0.512}
+% CI upper bound: out_degree against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillOutdegHi}{0.844}
+% rho: betweenness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillBtwRho}{0.229}
+% BH-adjusted p: betweenness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillBtwBh}{0.9199}
+% CI lower bound: betweenness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillBtwLo}{-0.599}
+% CI upper bound: betweenness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillBtwHi}{0.780}
+% rho: closeness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCloseRho}{0.478}
+% BH-adjusted p: closeness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCloseBh}{0.4620}
+% CI lower bound: closeness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCloseLo}{-0.294}
+% CI upper bound: closeness against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCloseHi}{0.899}
+% rho: pagerank against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillPagerankRho}{0.408}
+% BH-adjusted p: pagerank against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillPagerankBh}{0.5784}
+% CI lower bound: pagerank against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillPagerankLo}{-0.312}
+% CI upper bound: pagerank against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillPagerankHi}{0.885}
+% rho: composite_score against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCompositeRho}{0.726}
+% BH-adjusted p: composite_score against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCompositeBh}{0.0913}
+% CI lower bound: composite_score against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCompositeLo}{0.313}
+% CI upper bound: composite_score against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillCompositeHi}{0.972}
+% rho: descendant_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDescRho}{0.349}
+% BH-adjusted p: descendant_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDescBh}{0.7279}
+% CI lower bound: descendant_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDescLo}{-0.425}
+% CI upper bound: descendant_count against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDescHi}{0.849}
+% rho: dominator_subtree_size against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDomRho}{-0.108}
+% BH-adjusted p: dominator_subtree_size against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDomBh}{0.9588}
+% CI lower bound: dominator_subtree_size against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDomLo}{-0.687}
+% CI upper bound: dominator_subtree_size against delta_error_rate, socialnetwork, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnKillDomHi}{0.529}
+% rho: ancestor_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillXRho}{0.158}
+% BH-adjusted p: ancestor_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillXBh}{0.9588}
+% CI lower bound: ancestor_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillXLo}{-0.907}
+% CI upper bound: ancestor_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillXHi}{0.820}
+% rho: hybrid_criticality against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillHcRho}{-0.204}
+% BH-adjusted p: hybrid_criticality against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillHcBh}{0.9588}
+% CI lower bound: hybrid_criticality against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillHcLo}{-0.624}
+% CI upper bound: hybrid_criticality against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillHcHi}{0.683}
+% rho: degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDegreeRho}{-0.204}
+% BH-adjusted p: degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDegreeBh}{0.9588}
+% CI lower bound: degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDegreeLo}{-0.642}
+% CI upper bound: degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDegreeHi}{0.529}
+% rho: out_degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillOutdegRho}{-0.204}
+% BH-adjusted p: out_degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillOutdegBh}{0.9588}
+% CI lower bound: out_degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillOutdegLo}{-0.642}
+% CI upper bound: out_degree against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillOutdegHi}{0.683}
+% rho: betweenness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillBtwRho}{-0.204}
+% BH-adjusted p: betweenness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillBtwBh}{0.9588}
+% CI lower bound: betweenness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillBtwLo}{-0.635}
+% CI upper bound: betweenness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillBtwHi}{0.837}
+% rho: closeness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCloseRho}{0.158}
+% BH-adjusted p: closeness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCloseBh}{0.9588}
+% CI lower bound: closeness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCloseLo}{-0.907}
+% CI upper bound: closeness against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCloseHi}{0.813}
+% rho: eigenvector against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillEigenRho}{0.158}
+% BH-adjusted p: eigenvector against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillEigenBh}{0.9588}
+% CI lower bound: eigenvector against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillEigenLo}{-0.917}
+% CI upper bound: eigenvector against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillEigenHi}{0.813}
+% rho: pagerank against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillPagerankRho}{0.691}
+% BH-adjusted p: pagerank against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillPagerankBh}{0.3697}
+% CI lower bound: pagerank against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillPagerankLo}{-0.799}
+% CI upper bound: pagerank against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillPagerankHi}{0.972}
+% rho: composite_score against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCompositeRho}{0.450}
+% BH-adjusted p: composite_score against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCompositeBh}{0.7333}
+% CI lower bound: composite_score against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCompositeLo}{-0.629}
+% CI upper bound: composite_score against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillCompositeHi}{1.000}
+% rho: descendant_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDescRho}{-0.204}
+% BH-adjusted p: descendant_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDescBh}{0.9588}
+% CI lower bound: descendant_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDescLo}{-0.635}
+% CI upper bound: descendant_count against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDescHi}{0.771}
+% rho: dominator_subtree_size against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDomRho}{-0.204}
+% BH-adjusted p: dominator_subtree_size against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDomBh}{0.9588}
+% CI lower bound: dominator_subtree_size against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDomLo}{-0.642}
+% CI upper bound: dominator_subtree_size against delta_error_rate, hotelreservation, kill (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrKillDomHi}{0.529}
+% rho: ancestor_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatXRho}{-0.174}
+% BH-adjusted p: ancestor_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatXBh}{0.9429}
+% CI lower bound: ancestor_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatXLo}{-0.793}
+% CI upper bound: ancestor_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatXHi}{0.592}
+% rho: hybrid_criticality against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatHcRho}{0.949}
+% BH-adjusted p: hybrid_criticality against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatHcBh}{0.0033}
+% CI lower bound: hybrid_criticality against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatHcLo}{0.890}
+% CI upper bound: hybrid_criticality against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatHcHi}{1.000}
+% rho: degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDegreeRho}{0.953}
+% BH-adjusted p: degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDegreeBh}{0.0033}
+% CI lower bound: degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDegreeLo}{0.870}
+% CI upper bound: degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDegreeHi}{0.998}
+% rho: in_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatIndegRho}{0.535}
+% BH-adjusted p: in_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatIndegBh}{0.3890}
+% CI lower bound: in_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatIndegLo}{-0.326}
+% CI upper bound: in_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatIndegHi}{0.874}
+% rho: out_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatOutdegRho}{0.733}
+% BH-adjusted p: out_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatOutdegBh}{0.0913}
+% CI lower bound: out_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatOutdegLo}{0.150}
+% CI upper bound: out_degree against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatOutdegHi}{0.936}
+% rho: betweenness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatBtwRho}{0.674}
+% BH-adjusted p: betweenness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatBtwBh}{0.1166}
+% CI lower bound: betweenness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatBtwLo}{0.015}
+% CI upper bound: betweenness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatBtwHi}{0.897}
+% rho: closeness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCloseRho}{0.253}
+% BH-adjusted p: closeness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCloseBh}{0.9199}
+% CI lower bound: closeness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCloseLo}{-0.652}
+% CI upper bound: closeness against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCloseHi}{0.831}
+% rho: pagerank against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatPagerankRho}{0.280}
+% BH-adjusted p: pagerank against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatPagerankBh}{0.8947}
+% CI lower bound: pagerank against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatPagerankLo}{-0.476}
+% CI upper bound: pagerank against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatPagerankHi}{0.806}
+% rho: composite_score against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCompositeRho}{0.775}
+% BH-adjusted p: composite_score against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCompositeBh}{0.0913}
+% CI lower bound: composite_score against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCompositeLo}{0.090}
+% CI upper bound: composite_score against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatCompositeHi}{0.964}
+% rho: descendant_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDescRho}{0.751}
+% BH-adjusted p: descendant_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDescBh}{0.0913}
+% CI lower bound: descendant_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDescLo}{0.093}
+% CI upper bound: descendant_count against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDescHi}{0.946}
+% rho: dominator_subtree_size against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDomRho}{0.405}
+% BH-adjusted p: dominator_subtree_size against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDomBh}{0.6120}
+% CI lower bound: dominator_subtree_size against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDomLo}{-0.226}
+% CI upper bound: dominator_subtree_size against delta_p95_ms, socialnetwork, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtSnLatDomHi}{0.787}
+% rho: ancestor_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatXRho}{0.316}
+% BH-adjusted p: ancestor_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatXBh}{0.9199}
+% CI lower bound: ancestor_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatXLo}{-0.642}
+% CI upper bound: ancestor_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatXHi}{0.899}
+% rho: hybrid_criticality against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatHcRho}{0.204}
+% BH-adjusted p: hybrid_criticality against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatHcBh}{0.9588}
+% CI lower bound: hybrid_criticality against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatHcLo}{-0.882}
+% CI upper bound: hybrid_criticality against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatHcHi}{0.635}
+% rho: degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDegreeRho}{0.204}
+% BH-adjusted p: degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDegreeBh}{0.9588}
+% CI lower bound: degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDegreeLo}{-0.837}
+% CI upper bound: degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDegreeHi}{0.629}
+% rho: out_degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatOutdegRho}{0.204}
+% BH-adjusted p: out_degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatOutdegBh}{0.9588}
+% CI lower bound: out_degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatOutdegLo}{-0.572}
+% CI upper bound: out_degree against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatOutdegHi}{0.629}
+% rho: betweenness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatBtwRho}{0.204}
+% BH-adjusted p: betweenness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatBtwBh}{0.9588}
+% CI lower bound: betweenness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatBtwLo}{-0.837}
+% CI upper bound: betweenness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatBtwHi}{0.624}
+% rho: closeness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCloseRho}{0.316}
+% BH-adjusted p: closeness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCloseBh}{0.9199}
+% CI lower bound: closeness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCloseLo}{-0.642}
+% CI upper bound: closeness against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCloseHi}{0.899}
+% rho: eigenvector against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatEigenRho}{0.316}
+% BH-adjusted p: eigenvector against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatEigenBh}{0.9199}
+% CI lower bound: eigenvector against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatEigenLo}{-0.529}
+% CI upper bound: eigenvector against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatEigenHi}{0.907}
+% rho: pagerank against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatPagerankRho}{0.564}
+% BH-adjusted p: pagerank against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatPagerankBh}{0.5456}
+% CI lower bound: pagerank against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatPagerankLo}{-0.698}
+% CI upper bound: pagerank against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatPagerankHi}{1.000}
+% rho: composite_score against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCompositeRho}{0.613}
+% BH-adjusted p: composite_score against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCompositeBh}{0.4643}
+% CI lower bound: composite_score against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCompositeLo}{-0.680}
+% CI upper bound: composite_score against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatCompositeHi}{1.000}
+% rho: descendant_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDescRho}{0.204}
+% BH-adjusted p: descendant_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDescBh}{0.9588}
+% CI lower bound: descendant_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDescLo}{-0.837}
+% CI upper bound: descendant_count against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDescHi}{0.624}
+% rho: dominator_subtree_size against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDomRho}{0.204}
+% BH-adjusted p: dominator_subtree_size against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDomBh}{0.9588}
+% CI lower bound: dominator_subtree_size against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDomLo}{-0.837}
+% CI upper bound: dominator_subtree_size against delta_p95_ms, hotelreservation, latency (locked exploratory family) (analysis/final/exploratory_family.csv)
+\newcommand{\NumGwtHrLatDomHi}{0.624}
+% Largest gap between the gateway's own-span and root-span baseline p95 over all latency runs (analysis/final/attribution_replay_pairs.csv)
+\newcommand{\NumGwoBaseScopeDiffMaxMs}{1.36}
+% Smallest stored rise in gateway p95 over all latency runs (analysis/final/run_level_data.csv)
+\newcommand{\NumGwoLatRiseMinMs}{487}
+% Rank correlation of the service medians of the gateway p95 rise under the stored and the root-span baseline, socialnetwork (analysis/final/attribution_replay_pairs.csv)
+\newcommand{\NumGwoSnBaseScopeRankRho}{1.000}
+% Rank correlation of the service medians of the gateway p95 rise under the stored and the root-span baseline, hotelreservation (analysis/final/attribution_replay_pairs.csv)
+\newcommand{\NumGwoHrBaseScopeRankRho}{1.000}
+% Smallest service median gateway error rate, kill, socialnetwork (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoSnKillErrMin}{0.169}
+% Largest service median gateway error rate, kill, socialnetwork (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoSnKillErrMax}{0.714}
+% Smallest service median gateway p95 rise, latency, socialnetwork (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoSnLatDpNineFiveMin}{546}
+% Largest service median gateway p95 rise, latency, socialnetwork (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoSnLatDpNineFiveMax}{3305}
+% Smallest service median gateway error rate, kill, hotelreservation (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoHrKillErrMin}{0.086}
+% Largest service median gateway error rate, kill, hotelreservation (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoHrKillErrMax}{0.734}
+% Smallest service median gateway p95 rise, latency, hotelreservation (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoHrLatDpNineFiveMin}{531}
+% Largest service median gateway p95 rise, latency, hotelreservation (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoHrLatDpNineFiveMax}{5804}
+% compose-post-service service median of delta_error_rate, kill faults (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoComposepostKillValue}{0.257}
+% Rank of compose-post-service among Social Network services by delta_error_rate, kill faults (1 is largest) (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoComposepostKillRank}{4}
+% compose-post-service service median of delta_p95_ms, latency faults (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoComposepostLatValue}{3305}
+% Rank of compose-post-service among Social Network services by delta_p95_ms, latency faults (1 is largest) (analysis/final/service_level_data.csv)
+\newcommand{\NumGwoComposepostLatRank}{1}

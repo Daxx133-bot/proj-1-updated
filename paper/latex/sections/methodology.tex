@@ -86,6 +86,27 @@ The difference matters for one service: user has a single observed caller,
 \val{hr_user_observed_callers}, where the documentation implies two. The observed graph is
 used, and the divergence is reported.
 
+\subsection{Deployment Scope}
+\label{sec:scope}
+
+The deployments are naive in a specific sense. Each application runs from the benchmark's own
+Docker Compose file, with an override that pins the Jaeger version, maps ports, sets memory limits
+and adds labels, and with no failure containment added. Table~\ref{tab:tbl_ieee_containment} records
+what an audit of the source and configuration those deployments run found at the pinned commit.
+Neither application names a circuit breaker, bulkhead or service mesh, and the only mention of a
+retry is the Social Network tracer reconnecting to Jaeger. Social Network's configuration sets a
+\val{ca_sn_gateway_client_timeout_ms}~ms timeout on the gateway's Thrift client and on the wait for a
+pooled connection between services. %[id:ca_sn_service_client_timeout_ms]
+Hotel Reservation names no per-call deadline. The Compose files also set a restart policy, which
+did not bring a killed service back during a fault: over all kill runs the last span a killed service
+started came at most \val{rp_kill_last_span_max_s}~s into a fault window of at least
+\val{rp_kill_window_min_s}~s, and the runner restored the service afterwards. A keyword search shows
+what the deployed files name, and it cannot exclude
+behaviour that a library provides by default. Every result below describes failure in such a
+deployment, which is the unmitigated case.
+
+\input{generated/tables/tbl_ieee_containment}
+
 \subsection{Analysis Set}
 \label{sec:analysis-set}
 
@@ -231,24 +252,6 @@ and every service on a request path receives the same value. Error rate has the 
 trace counts as failed whenever any of its spans carries an error. Services on a shared path
 then become indistinguishable, and a threshold flags them as a group.
 
-Fig.~\ref{fig:q3} shows the effect on Hotel Reservation under a latency fault in the search
-service, using \val{q3_pilot_runs} pilot validation runs that are not part of the campaign.
-Under the end-to-end scope, three services, %[id:q3_identical_baseline_services]
-\val{q3_identical_baseline_names}, share an identical baseline p95 in both runs, and a
-multiplicative threshold flags five services that were not faulted.
-%[fig:fig_q3_artifact]
-Two of them, profile and reservation, are neither ancestors nor descendants of search; they
-share a trace with it and nothing more.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.82\textwidth]{generated/figures/fig_q3_artifact.pdf}
-\caption{Per-service p95 on Hotel Reservation under a latency fault in search, measured on the
-end-to-end root span of each trace (left) and on each service's own spans (right). An asterisk
-marks a service flagged as degraded.}
-\label{fig:q3}
-\end{figure*}
-
 Each service's latency is therefore measured on the spans that service emits itself. On Hotel
 Reservation, whose spans carry a span-kind tag, client spans are excluded, because a client
 span recorded by a service times its callee and would pass a downstream delay back up. Social
@@ -258,15 +261,41 @@ restricted to server spans changed the outcome of \val{replay_runs_changed} of \
 runs and none of the service-level medians, and the primary result came out identical
 (Deviation 11). %[id:replay_service_medians_changed] %[id:replay_primary_identical] %[id:sn_span_samples_fallback]
 An error counts against a service only when one of its own spans is tagged as an error, divided
-by the number of traces in which the service appears. With per-service attribution, the same
-two pilot runs flag one non-faulted service instead of five, and that service is an ancestor of
-search. %[fig:fig_q3_artifact]
-The services that drop out keep a flat service time while the end-to-end value charged to them
-grows more than a hundredfold, the signature of a measurement artifact; shared-resource
-contention would raise their own service times.
+by the number of traces in which the service appears. A span times the whole handling of a
+request, including the wait on callees, so this rule still charges a slow callee to its caller and
+never the reverse. Section~\ref{sec:res-direction} returns to that asymmetry.
 
-\subsection{Outcomes: Blast Radius and Recovery Time}
+\subsection{Replay of Both Attribution Rules}
+\label{sec:replay}
+
+The pilot comparison of Section~\ref{sec:res-attribution} covers two runs, so the comparison was
+repeated on all \val{campaign_runs_total} campaign runs from their stored spans. For every pair of a
+run and another service, the replay computes the degradation rule of Section~\ref{sec:outcomes}
+twice on the same traces: once on the service's own spans, and once on the root spans and
+trace-level errors of every trace that touches the service. Only the attribution differs. A service
+with no trace in the fault window is counted as silent, because the campaign's rule skips it and
+that is an absence of measurement. A pair is measurable when the service has at least
+\val{protocol_min_traces} traces in the fault window, the minimum the recovery probe requires. The
+replay was designed after the confirmatory results were known and is descriptive, with no test added
+to any family. Its specification was committed before its first run. Run by run, the own-span rule
+matches the stored counts on Hotel Reservation (\val{rp_hr_own_match} of \val{hr_runs}) and on Social
+Network (\val{rp_sn_own_match} of \val{sn_runs}). The exception is a compose-post-service
+kill repetition in which the replay flags one callee more than the stored record, because a stored
+window holds traces that reached Jaeger after the live query.
+
+\subsection{Outcomes: Gateway, Degraded Services and Recovery Time}
 \label{sec:outcomes}
+
+The gateway outcomes $E$ and $L$ of Section~\ref{sec:problem} use the fault-window root spans of traces
+passing through the gateway, which time what a client of the application experiences, and a trace
+counts as an error if any of its spans errored. Their baselines use the gateway's own spans, a
+difference in scope that has no material effect. The baseline error rate was zero in
+\val{uf_kill_runs_baseline_error_zero} of the \val{uf_kill_runs} kill runs. Across the latency runs
+the two baseline p95 values differ by at most \val{gwo_base_scope_diff_max_ms}~ms, against rises of at
+least \val{gwo_lat_rise_min_ms}~ms, and the service medians under the two baselines have rank
+correlations of \val{gwo_sn_base_scope_rank_rho} on Social Network and
+\val{gwo_hr_base_scope_rank_rho} on Hotel Reservation. Neither definition mentions the graph, although
+both depend on the request mix.
 
 A service counts as degraded when either of two conditions holds on its own spans during the
 fault window. The latency condition requires its p95 to exceed
@@ -332,6 +361,14 @@ and the other compares each run's fault-free baseline with those of all other ru
 median and the median absolute deviation. All \val{integrity_checks_total} pre-analysis
 integrity checks passed. %[id:integrity_checks_passed]
 
+This report leads with outcomes from the exploratory family. The tests of $E$ under kill faults and
+of $L$ under latency faults were registered there, with the same predictors, and the p-values reported
+for them are those of that family, adjusted over its \val{expl_testable} testable tests, which also
+include the change in p99 under latency faults. Promoting them changed no value and added no test.
+It changes their prominence and not their status: they remain exploratory. The counts for RQ1 and RQ2
+are descriptive and carry no p-value, because pairs within a run and within a service are not
+independent.
+
 \subsection{Preregistration and Deviations}
 \label{sec:deviations}
 
@@ -348,4 +385,8 @@ becoming primary for recovery time, an asymptotic p-value quoted in the plan, ex
 reported only as supplementary, the weight tuning that was not run, the Social Network span
 selection, and Deviation 13, found while this paper was written, which records that the
 baseline window includes the load ramp-up; it invalidated no run, and the baseline gate found no
-anomalies.
+anomalies. Deviation 14 is this report's framing. After review of the manuscript, and with the
+results known, the study is reported as a methodological pilot, the gateway outcomes lead in place of
+$Y$, and the attribution replay and direction denominators were added. The alternative of expanding
+the campaign was set aside as too long for the project's schedule. The stored outcomes, the locked
+outputs and the runs themselves are as they were.

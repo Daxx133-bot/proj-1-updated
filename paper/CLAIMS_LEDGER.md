@@ -146,6 +146,7 @@ faulted service degraded in 179 of the 180 runs, and the service-level median is
 every service in every condition.
 `descendant_affected_runs_zero`, `descendant_affected_runs_zero_pct`,
 `descendant_affected_count_distinct_values`, `descendant_affected_count_constant_at`
+*Do not quote the 179-of-180 count without its denominator: see 15.2 and 15.6.*
 
 **5.2 SUPPORTED** — Services unrelated to the faulted service are likewise almost never
 affected, on the same 179-of-180 count.
@@ -217,9 +218,10 @@ than the dependency neighbourhood.
 being pilot validation data rather than campaign data.*
 
 **7.3 UNSUPPORTED** — "The corrected measurement changes the conclusion." The corrected
-measurement is what the entire campaign used; there is no uncorrected campaign to compare
-against. **Say instead:** the correction was made before data collection, and the pilot
-comparison shows what it would otherwise have produced.
+measurement is what the entire campaign used; there was no uncorrected campaign to compare
+against until the post hoc replay of 15.1. **Say instead:** the correction was made before data
+collection, and the replay on the stored spans shows what the end-to-end rule would have flagged,
+labelled post hoc.
 
 ---
 
@@ -290,7 +292,8 @@ both the hybrid metric and raw degree on Social Network.
 **9.2 UNSUPPORTED** — "The hybrid metric does predict impact after all, just a different
 kind." 9.1 concerns a different outcome from the one H1b is about, in one architecture, under
 one fault type, in a family carrying no confirmatory weight. **Say instead:** report 9.1 as
-exploratory and state explicitly that it does not rescue H1b.
+exploratory and state explicitly that it does not rescue H1b. Deviation 14 moved these tests to
+the front of the manuscript; it did not change their status (15.4).
 
 ---
 
@@ -457,3 +460,86 @@ formula with linear fan-out weight) and the hypotheses restate the locked prereg
 The manuscript's H2 is the preregistration's H1b; the preregistration's own H2 is a
 structural observation and is not tested.
 *There is no numbers.csv id: these are definitions, from PREREGISTRATION_v3_LOCKED.md §1.4, §2 and §6.2.*
+
+---
+
+## 15. Methodological-pilot reporting — usable only with these labels
+
+Added 2026-11-04 with Deviation 14. Everything here was specified or promoted after the results
+were known. It reads the stored data; no run was added and no locked output changed.
+
+**15.1 POST-HOC** — Replayed on the stored spans with an unchanged degradation rule, the end-to-end
+scope (root-span latency and trace-level errors for each service a trace touches) flags 95/95 callee
+pairs and 480/570 unrelated pairs under latency faults, against 0 of each for own-span attribution;
+caller pairs barely differ.
+`rp_lat_desc_e2e`, `rp_lat_desc_own`, `rp_lat_desc_pairs`, `rp_lat_unrel_e2e`, `rp_lat_unrel_own`,
+`rp_lat_unrel_pairs`, `rp_kill_desc_e2e`, `rp_kill_desc_own`, `rp_kill_desc_pairs`,
+`rp_kill_unrel_e2e`, `rp_kill_unrel_own`, `rp_kill_unrel_pairs`, `rp_lat_anc_own`, `rp_lat_anc_e2e`,
+`rp_kill_anc_own`, `rp_runs_desc_e2e`, `rp_runs_desc_own`, `rp_runs_unrel_e2e`, `rp_runs_unrel_own`,
+`rp_hr_own_match`, `rp_sn_own_match`
+*Source: `analysis/final/attribution_direction_replay.md`. Descriptive, no p-value. The own-span
+replay exceeds the stored callee count by one (compose-post-service, kill, repetition 1).*
+
+**15.2 POST-HOC** — The direction count has a smaller denominator than 180. 120 runs fault a
+service without descendants; of the 60 runs able to show a degraded callee, from 6 services, 59 show
+none. Stored pair counts: callers 349/370, callees 2/190, unrelated 2/1,140.
+`dir_all_desc_runs_unable`, `dir_all_desc_runs_able`, `dir_all_desc_runs_none`,
+`dir_all_desc_services`, `dir_all_anc_pairs`, `dir_all_anc_degraded`, `dir_all_desc_pairs`,
+`dir_all_desc_degraded`, `dir_all_unrel_pairs`, `dir_all_unrel_degraded`,
+`dir_all_unrel_runs_able`, `dir_all_unrel_runs_none`, `dir_composepost_desc_pairs`
+
+**15.3 POST-HOC** — Callee evidence comes mostly from latency faults: 87 of 95 callee pairs are
+measurable there and none is flagged, while under kill faults 37 of 95 are measurable and 3 of those
+are flagged in the replay. All caller pairs flagged under latency faults were flagged through
+latency, which a span's inclusive duration makes close to definitional.
+`rp_lat_desc_measurable`, `rp_lat_desc_own_meas`, `rp_kill_desc_measurable`,
+`rp_kill_desc_own_meas`, `rp_all_desc_silent`, `protocol_min_traces`, `rp_lat_anc_own_by_lat`,
+`rp_lat_anc_own_by_err`, `rp_lat_anc_pairs`
+
+**15.4 POST-HOC, EXPLORATORY** — Against outcomes defined without the graph, `ancestor_count` shows
+no association on either application, and of the tests of gateway error under kill and gateway p95
+under latency only degree and the hybrid metric on Social Network under latency survive correction.
+`gwt_sn_kill_x_rho`, `gwt_sn_kill_x_bh`, `gwt_sn_kill_x_lo`, `gwt_sn_kill_x_hi`, `gwt_sn_lat_x_rho`,
+`gwt_sn_lat_x_bh`, `gwt_sn_lat_x_lo`, `gwt_sn_lat_x_hi`, `gwt_hr_kill_x_rho`, `gwt_hr_lat_x_rho`,
+`gwt_sn_lat_degree_rho`, `gwt_sn_lat_degree_bh`, `gwt_sn_lat_hc_rho`, `gwt_sn_lat_hc_bh`,
+`gwt_sn_kill_hc_rho`, `gwt_sn_kill_hc_bh`, `gwt_sn_kill_indeg_rho`, `gwt_sn_kill_indeg_bh`,
+`expl_testable`, `expl_significant`
+*These restate `analysis/final/exploratory_family.csv` and add no test. "Primary" describes their
+place in the manuscript, never their inferential status. The stored p95 rise mixes a root-span fault
+value with an own-span baseline: `gwo_base_scope_diff_max_ms` against `gwo_lat_rise_min_ms`, with
+`gwo_sn_base_scope_rank_rho` and `gwo_hr_base_scope_rank_rho`, show this is immaterial here.*
+
+**15.5 POST-HOC** — On compose-post-service the outcomes disagree: lowest in its application on
+degraded callers, first on gateway p95 under latency faults and fourth of 11 on gateway error under
+kill faults.
+`composepost_runs_only_gateway_ancestor`, `composepost_runs_total`, `gwo_composepost_lat_value`,
+`gwo_composepost_lat_rank`, `gwo_composepost_kill_value`, `gwo_composepost_kill_rank`
+*A single worked case, as in 6.3.*
+
+**15.6 SUPPORTED** — The tested deployments name no circuit breaker, bulkhead, service mesh or
+service-call retry in the source and configuration they run; the one retry mention is the tracer
+reconnecting to Jaeger. Social Network configures a 10,000 ms client timeout. A killed service did
+not return during its fault window, despite the restart policy in the Compose files.
+`ca_sn_circuit_breaker`, `ca_hr_circuit_breaker`, `ca_sn_bulkhead`, `ca_hr_bulkhead`,
+`ca_sn_service_mesh`, `ca_hr_service_mesh`, `ca_sn_retry`, `ca_hr_retry`, `ca_hr_call_deadline`,
+`ca_sn_files`, `ca_hr_files`, `ca_sn_gateway_client_timeout_ms`, `ca_sn_service_client_timeout_ms`,
+`rp_kill_last_span_max_s`, `rp_kill_window_min_s`
+*A keyword search at the pinned commit. It shows what the files name and cannot exclude default
+behaviour inside a library.*
+
+**15.7 UNSUPPORTED** — "Failures do not reach callees" as a general statement, or the 179-of-180
+count on its own. **Say instead:** give the 60 able runs and the pair counts of 15.2, the measurability
+of 15.3 and the inclusive-span caveat, and limit it to the studied deployments.
+
+**15.8 UNSUPPORTED** — "Rank services by their callers, not by fan-out." That advice rested on
+`ancestor_affected_count` and does not hold against the gateway outcomes. It is withdrawn. "Rank by
+degree or the hybrid metric" is equally unsupported (9.2). **Say instead:** this pilot supports no
+ranking recommendation.
+
+**15.9 UNSUPPORTED** — "The gateway outcomes were preregistered as primary" or "the pilot confirms
+anything." They were registered as exploratory and promoted after the results were known. **Say
+instead:** exploratory tests, promoted post hoc and disclosed as Deviation 14.
+
+**15.10 UNSUPPORTED** — Any statement about deployments with circuit breakers, retries or a service
+mesh. None was tested, and retries in particular could send extra load towards callees. **Say
+instead:** the results describe naive deployments only.

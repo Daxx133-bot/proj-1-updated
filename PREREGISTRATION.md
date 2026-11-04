@@ -1108,6 +1108,47 @@ validity.
 
 ---
 
+### Deviation 14 — recorded 2026-11-04 after review of the manuscript
+
+> **Stage:** after the analysis was complete and every result was known. **No run was added,
+> no stored outcome changed and no locked output changed.** What changed is how the IEEE
+> manuscript is framed and which results it leads with.
+
+Review of the manuscript made four requests: stop correlating `ancestor_count` with
+`ancestor_affected_count` and use an independent primary outcome; expand the dataset or
+reframe the paper as a methodological pilot; add circuit breakers and timeouts to the testbed
+or limit the claims to naive deployments; and make the latency-attribution pitfall and the
+caller-versus-callee finding the primary contributions. Expanding the dataset was declined as
+too long for the schedule, so the reframing and the limited claims were chosen.
+
+**This is outcome switching, disclosed.** Designating a different primary outcome after seeing
+the results is exactly what preregistration exists to expose, so it is recorded as such:
+
+- The locked primary test and H1b remain as registered, with their verdicts unchanged, and the
+  manuscript still reports them. They are no longer read as evidence about failure impact,
+  because that outcome is a subset count of the predictor it is tested against.
+- The manuscript leads with `delta_error_rate` under kill faults and `delta_p95_ms` under
+  latency faults, both measured at the gateway. Section 7.1 registered them as exploratory, and
+  they stay exploratory in status: same tests, same correction over the same 66 testable tests,
+  no new test and no confirmatory weight.
+- `analysis/final/attribution_direction_replay.py` is new and post hoc. It compares own-span
+  and end-to-end attribution on all 180 runs with the unchanged degradation rule, and gives the
+  caller and callee counts their denominators. It is descriptive and adds no p-value. Its
+  specification was committed (`a83cb23`) before its first run; the stored own-span counts were
+  known by then and the end-to-end counts were not.
+- `analysis/final/containment_audit.py` records that the deployed source and configuration name
+  no circuit breaker, bulkhead, service mesh or service-call retry, and the manuscript limits
+  its claims to such deployments.
+
+Two earlier statements did not survive and are withdrawn from the manuscript. The bare count of
+179 runs out of 180 without a degraded descendant overstated the evidence, because 120 of those
+runs fault a service with no descendants; the count able to show the effect is 59 of 60. The advice to rank services
+by callers and away from fan-out rested on `ancestor_affected_count` and does not hold against
+the gateway outcomes, where `ancestor_count` shows no association and the two surviving tests
+favour degree and the hybrid metric on one application under one fault type.
+
+---
+
 ---
 
 | | |
@@ -1121,5 +1162,6 @@ validity.
 | **Campaign collected** | 180/180 runs, 2026-09-26 04:19-13:35 UTC, 0 failed, 0 censored, perfectly balanced (36 cells x 5 reps). Both pre-analysis gates clean. |
 | **Deviations recorded 2026-10-06** | 3 (§12 deviations 10-12): the §3 cross-arch weight protocol was not executed and inherited weights were used; Social Network per-service latency used all spans under a "server spans" label (post-hoc replay: no service-level change); one undocumented second attempt of `hotelreservation\|rate\|latency\|1`. No locked output or stored outcome changed. |
 | **Deviation recorded 2026-10-20** | 1 (§12 deviation 13): the baseline window is the first 60 s after the load starts, including ramp-up, not a separate window after the warm-up. No run invalidated; the baseline-sanity gate found no anomalies. |
+| **Deviation recorded 2026-11-04** | 1 (§12 deviation 14): after review of the manuscript, with results known, the IEEE manuscript is framed as a methodological pilot limited to deployments without failure containment, and it leads with gateway outcomes registered as exploratory. Locked tests still reported with unchanged verdicts. No run added; no locked output or stored outcome changed. |
 | **Campaign span, reconciled 2026-10-06** | The 04:19-13:35 UTC window above includes the 3 rehearsal runs later quarantined (item 11). The 180 kept runs span 05:02-13:35 UTC by their end-timestamps (8.5 h, `campaign_duration_hours`). |
 | **Text as locked** | `_audit/preregistration_versions/PREREGISTRATION_v3_FROZEN_95d37e5.md`. The file named `..._LOCKED.md` is the lock plus amendment log; see that directory's README. |

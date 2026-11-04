@@ -1,0 +1,23 @@
+\begin{table}[!t]
+\centering
+\caption{Degraded pairs by relation to the faulted service, from the stored run records, with the services and runs able to show each relation}
+\label{tab:tbl_ieee_direction}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Fault} & \textbf{Relation} & \textbf{\makecell[lb]{Services\\with it}} & \textbf{Runs able} & \textbf{\makecell[lb]{None\\degraded}} & \textbf{Pairs} & \textbf{Degraded} \\
+\midrule
+all & callers & 18 & 180 & 0 & 370 & 349 \\
+all & callees & 6 & 60 & 59 & 190 & 2 \\
+all & unrelated & 17 & 170 & 169 & 1140 & 2 \\
+kill & callers & 18 & 90 & 0 & 185 & 175 \\
+kill & callees & 6 & 30 & 29 & 95 & 2 \\
+kill & unrelated & 17 & 85 & 84 & 570 & 2 \\
+latency & callers & 18 & 90 & 0 & 185 & 174 \\
+latency & callees & 6 & 30 & 30 & 95 & 0 \\
+latency & unrelated & 17 & 85 & 85 & 570 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -973,6 +973,67 @@ def deviations_table() -> pd.DataFrame:
                        "data/campaign/campaign_stdout.log"),
             "detected_by": ("read-only verification of the manifest against data/spans"),
         },
+        {
+            "n": 13, "date": "2026-10-20",
+            "title": "Baseline window includes the load ramp-up",
+            "stage": "found during manuscript preparation, after the analysis",
+            "what_happened": (
+                "The baseline percentiles are computed over the first 60 s after the load "
+                "generator starts, including its ramp-up: tools/run_pilot.py one_run sleeps "
+                "for the warm-up and then takes the baseline over the preceding window of "
+                "the same length. The locked plan (section 8) describes a 60 s warm-up "
+                "followed by a baseline. Earlier manuscript text described a separate "
+                "baseline after the warm-up, which the code does not do."),
+            "what_changed": (
+                "Nothing in any locked output, stored outcome or the measurement code. The "
+                "manuscript now describes the window as computed and lists the difference "
+                "as a threat to validity. The baseline-sanity gate, which compares each "
+                "run's fault-free baseline with the rest of the campaign, found no anomalous "
+                "baselines."),
+            "outcome_affected": ("none known; the size of any ramp-up effect on the "
+                                 "baselines was not measured"),
+            "runs_invalidated": 0,
+            "runs_disposition": "not applicable",
+            "record": ("PREREGISTRATION.md section 12 deviation 13; "
+                       "paper/CLAIMS_LEDGER.md 13.3"),
+            "detected_by": ("read-only comparison of the runner code with the manuscript "
+                            "text, 2026-10-20"),
+        },
+        {
+            "n": 14, "date": "2026-11-04",
+            "title": ("Reported as a methodological pilot; gateway outcomes designated primary "
+                      "after the results were known"),
+            "stage": "after the analysis was complete, on review of the manuscript",
+            "what_happened": (
+                "Review of the manuscript objected that the locked primary test correlates "
+                "ancestor_count with ancestor_affected_count, an outcome that counts a subset "
+                "of its own predictor, and that 18 services on one host in one benchmark "
+                "suite cannot carry general claims. It asked for an outcome independent of "
+                "the graph, for the dataset to be expanded or the paper reframed as a pilot, "
+                "for containment to be added or the claims limited, and for the attribution "
+                "and direction findings to lead. Expanding the campaign was declined as too "
+                "long for the schedule, so no run was added."),
+            "what_changed": (
+                "The manuscript reports the gateway error rate under kill faults and the "
+                "gateway end-to-end p95 under latency faults as its primary outcomes. Both "
+                "were already in the locked exploratory family; their statistics and "
+                "correction are unchanged and they carry no confirmatory weight. H1 and H2 "
+                "stay reported with their locked verdicts and are no longer read as evidence "
+                "about failure impact. analysis/final/attribution_direction_replay.py (post "
+                "hoc, descriptive) replays both attribution scopes on all 180 runs and gives "
+                "the direction finding its denominators. analysis/final/containment_audit.py "
+                "records that the deployments have no failure containment, and the claims are "
+                "limited to such deployments. The earlier advice to rank services by callers "
+                "is withdrawn, because it does not hold against these outcomes. No stored "
+                "outcome, locked output or run changed."),
+            "outcome_affected": ("none; which outcomes the manuscript leads with changes, and "
+                                 "no value does"),
+            "runs_invalidated": 0,
+            "runs_disposition": "not applicable",
+            "record": ("PREREGISTRATION.md section 12 deviation 14; "
+                       "paper/CLAIMS_LEDGER.md section 15"),
+            "detected_by": "review of the manuscript, 2026-11-04",
+        },
     ])
 
 

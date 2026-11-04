@@ -1,0 +1,2 @@
+app,mechanism,file,line,text
+socialnetwork,retry,socialNetwork/src/tracing.h,77,"LOG(error) << ""Failed to connect to jaeger, retrying ..."";"

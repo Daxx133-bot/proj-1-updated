@@ -733,6 +733,163 @@ def user_facing_numbers():
             f"(no p-value)", r.spearman_rho_descriptive, F_C, S, "", "%.3f")
 
 
+def pilot_numbers():
+    """Ids for the methodological-pilot reporting (Deviation 14; post hoc, 2026-11-04).
+
+    The gateway-outcome rows restate the locked exploratory family and add no test. The
+    direction and replay rows are descriptive counts. The containment rows come from a
+    committed audit of the benchmark checkout.
+    """
+    S_R = "analysis/final/attribution_direction_replay.py"
+    F_D, F_S = "analysis/final/direction_denominators.csv", \
+        "analysis/final/attribution_replay_summary.csv"
+    F_RUN, F_AUDIT = "analysis/final/attribution_replay_runs.csv", \
+        "analysis/final/containment_audit.csv"
+    S_A = "analysis/final/containment_audit.py"
+    F_EXP, F_SVC = "analysis/final/exploratory_family.csv", \
+        "analysis/final/service_level_data.csv"
+    faults = {"all": "all", "kill": "kill", "latency": "lat"}
+    rels = {"ancestor": "anc", "descendant": "desc", "unrelated": "unrel"}
+
+    d = pd.read_csv(os.path.join(REPO, F_D))
+    d = d[d.app == "all"]
+    for _, r in d.iterrows():
+        k = "dir_%s_%s" % (faults[r.fault_type], rels[r.relation])
+        what = "%s, %s faults, stored run records" % (r.relation, r.fault_type)
+        add(k + "_runs_able", "Runs able to show a degraded service in this relation: " + what,
+            int(r.runs_able), F_D, S_R, "runs")
+        add(k + "_runs_unable", "Runs whose faulted service has no service in this relation: "
+            + what, int(r.runs - r.runs_able), F_D, S_R, "runs")
+        add(k + "_runs_none", "Able runs with none degraded in this relation: " + what,
+            int(r.runs_able_none_degraded), F_D, S_R, "runs")
+        add(k + "_services", "Faulted services having this relation at all: " + what,
+            int(r.services_able), F_D, S_R, "services")
+        add(k + "_pairs", "Run-service pairs in this relation: " + what, int(r.pairs), F_D,
+            S_R, "pairs")
+        add(k + "_degraded", "Degraded run-service pairs: " + what, int(r.degraded), F_D, S_R,
+            "pairs")
+
+    runs = pd.read_csv(os.path.join(FINAL, "run_level_data.csv"))
+    cp = runs[(runs.app == "socialnetwork") & (runs.service == "compose-post-service")]
+    add("dir_composepost_desc_pairs", "Callee pairs contributed by compose-post-service runs",
+        int(cp.n_descendants.sum()), "analysis/final/run_level_data.csv", RCA, "pairs")
+
+    s = pd.read_csv(os.path.join(REPO, F_S))
+    s = s[s.app == "all"]
+    for _, r in s.iterrows():
+        k = "rp_%s_%s" % (faults[r.fault_type], rels[r.relation])
+        what = "%s, %s faults, replay of the persisted spans" % (r.relation, r.fault_type)
+        add(k + "_pairs", "Pairs: " + what, int(r.pairs), F_S, S_R, "pairs")
+        add(k + "_measurable", "Pairs with enough traces in the fault window: " + what,
+            int(r.measurable_pairs), F_S, S_R, "pairs")
+        add(k + "_silent", "Pairs with no trace in the fault window: " + what,
+            int(r.silent_pairs), F_S, S_R, "pairs")
+        add(k + "_own", "Flagged under own-span attribution: " + what, int(r.own_flagged),
+            F_S, S_R, "pairs")
+        add(k + "_e2e", "Flagged under end-to-end attribution: " + what,
+            int(r.end_to_end_flagged), F_S, S_R, "pairs")
+        add(k + "_own_meas", "Measurable pairs flagged under own-span attribution: " + what,
+            int(r.own_flagged_measurable), F_S, S_R, "pairs")
+        add(k + "_e2e_meas", "Measurable pairs flagged under end-to-end attribution: " + what,
+            int(r.end_to_end_flagged_measurable), F_S, S_R, "pairs")
+        add(k + "_own_by_lat", "Pairs the own-span latency indicator flagged: " + what,
+            int(r.own_flag_latency), F_S, S_R, "pairs")
+        add(k + "_own_by_err", "Pairs the own-span error indicator flagged: " + what,
+            int(r.own_flag_error), F_S, S_R, "pairs")
+
+    rr = pd.read_csv(os.path.join(REPO, F_RUN))
+    for scope, tag in (("own", "own"), ("end_to_end", "e2e")):
+        add("rp_runs_desc_%s" % tag, "Runs with a callee flagged, %s attribution" % scope,
+            int((rr["%s_descendant" % scope] > 0).sum()), F_RUN, S_R, "runs")
+        add("rp_runs_unrel_%s" % tag, "Runs with an unrelated service flagged, %s attribution"
+            % scope, int((rr["%s_unrelated" % scope] > 0).sum()), F_RUN, S_R, "runs")
+    kills = rr[rr.fault_type == "kill"]
+    add("rp_kill_last_span_max_s", "Latest start of a span by the killed service, seconds into "
+        "the fault window, over all kill runs", float(kills.faulted_last_span_s.max()), F_RUN,
+        S_R, "s", "%.1f")
+    add("rp_kill_window_min_s", "Shortest fault window over all kill runs",
+        float(kills.fault_window_s.min()), F_RUN, S_R, "s", "%.1f")
+    for app, tag in (("socialnetwork", "sn"), ("hotelreservation", "hr")):
+        g = rr[rr.app == app]
+        add("rp_%s_own_match" % tag, "%s runs whose own-span replay reproduces the stored "
+            "ancestor, descendant and unrelated counts" % app,
+            int(g.own_matches_stored.sum()), F_RUN, S_R, "runs")
+
+    a = pd.read_csv(os.path.join(REPO, F_AUDIT))
+    ltag = {"socialnetwork": "sn", "hotelreservation": "hr"}
+    for _, r in a.iterrows():
+        add("ca_%s_%s" % (ltag[r.app], r.mechanism), "Containment audit, %s: %s; %s"
+            % (r.app, r.mechanism, r.pattern), int(r.matching_lines), F_AUDIT, S_A)
+    for app in ltag:
+        add("ca_%s_files" % ltag[app], "Deployed files searched by the containment audit, %s"
+            % app, int(a[a.app == app].files_searched.max()), F_AUDIT, S_A, "files")
+
+    exp = pd.read_csv(os.path.join(FINAL, "exploratory_family.csv"))
+    short = {"ancestor_count": "x", "hybrid_criticality": "hc", "degree": "degree",
+             "in_degree": "indeg", "out_degree": "outdeg", "betweenness": "btw",
+             "closeness": "close", "eigenvector": "eigen", "pagerank": "pagerank",
+             "composite_score": "composite", "descendant_count": "desc",
+             "dominator_subtree_size": "dom"}
+    pairs = (("kill", "delta_error_rate", "kill"), ("latency", "delta_p95_ms", "lat"))
+    for fault, outcome, ftag in pairs:
+        g = exp[(exp.fault_type == fault) & (exp.outcome == outcome)]
+        for _, r in g.iterrows():
+            k = "gwt_%s_%s_%s" % (ltag[r.architecture], ftag, short[r.predictor])
+            what = "%s against %s, %s, %s (locked exploratory family)" % (
+                r.predictor, outcome, r.architecture, fault)
+            add(k + "_rho", "rho: " + what, r.spearman_rho, F_EXP, RCA, "", "%.3f")
+            add(k + "_bh", "BH-adjusted p: " + what, r.p_bh_adjusted, F_EXP, RCA, "", "%.4f")
+            add(k + "_lo", "CI lower bound: " + what, r.ci_lo, F_EXP, RCA, "", "%.3f")
+            add(k + "_hi", "CI upper bound: " + what, r.ci_hi, F_EXP, RCA, "", "%.3f")
+
+    # The stored delta_p95_ms takes the fault-window p95 from root spans and the baseline from
+    # the gateway's own spans. These rows measure what that difference in scope amounts to.
+    from scipy import stats as _st
+    F_PAIRS = "analysis/final/attribution_replay_pairs.csv"
+    pr = pd.read_csv(os.path.join(REPO, F_PAIRS))
+    gateways = {"socialnetwork": "nginx-web-server", "hotelreservation": "frontend"}
+    gw = pr[(pr.target == pr.app.map(gateways)) & (pr.fault_type == "latency")].merge(
+        runs, on=["app", "service", "fault_type", "repetition"])
+    gw = gw.assign(rise_root_base=gw.fault_p95_ms - gw.end_to_end_p95_baseline_ms)
+    add("gwo_base_scope_diff_max_ms", "Largest gap between the gateway's own-span and root-span "
+        "baseline p95 over all latency runs",
+        float((gw.end_to_end_p95_baseline_ms - gw.own_p95_baseline_ms).abs().max()), F_PAIRS, S_R,
+        "ms", "%.2f")
+    add("gwo_lat_rise_min_ms", "Smallest stored rise in gateway p95 over all latency runs",
+        float(gw.delta_p95_ms.min()), "analysis/final/run_level_data.csv", RCA, "ms", "%.0f")
+    for app, t in ltag.items():
+        m = gw[gw.app == app].groupby("service")[["delta_p95_ms", "rise_root_base"]].median()
+        add("gwo_%s_base_scope_rank_rho" % t, "Rank correlation of the service medians of the "
+            "gateway p95 rise under the stored and the root-span baseline, %s" % app,
+            float(_st.spearmanr(m.delta_p95_ms, m.rise_root_base).statistic), F_PAIRS, S_R, "",
+            "%.3f")
+
+    svc = pd.read_csv(os.path.join(FINAL, "service_level_data.csv"))
+    svc = svc[svc.in_analysis_set]
+    for app in ltag:
+        k = svc[(svc.app == app) & (svc.fault_type == "kill")]
+        l = svc[(svc.app == app) & (svc.fault_type == "latency")]  # noqa: E741
+        t = ltag[app]
+        add("gwo_%s_kill_err_min" % t, "Smallest service median gateway error rate, kill, %s"
+            % app, float(k.delta_error_rate.min()), F_SVC, RCA, "", "%.3f")
+        add("gwo_%s_kill_err_max" % t, "Largest service median gateway error rate, kill, %s"
+            % app, float(k.delta_error_rate.max()), F_SVC, RCA, "", "%.3f")
+        add("gwo_%s_lat_dp95_min" % t, "Smallest service median gateway p95 rise, latency, %s"
+            % app, float(l.delta_p95_ms.min()), F_SVC, RCA, "ms", "%.0f")
+        add("gwo_%s_lat_dp95_max" % t, "Largest service median gateway p95 rise, latency, %s"
+            % app, float(l.delta_p95_ms.max()), F_SVC, RCA, "ms", "%.0f")
+    for ftag, fault, col, fmt in (("kill", "kill", "delta_error_rate", "%.3f"),
+                                  ("lat", "latency", "delta_p95_ms", "%.0f")):
+        g = svc[(svc.app == "socialnetwork") & (svc.fault_type == fault)]
+        row = g[g.service == "compose-post-service"].iloc[0]
+        add("gwo_composepost_%s_value" % ftag, "compose-post-service service median of %s, %s "
+            "faults" % (col, fault), float(row[col]), F_SVC, RCA, "", fmt)
+        add("gwo_composepost_%s_rank" % ftag, "Rank of compose-post-service among Social "
+            "Network services by %s, %s faults (1 is largest)" % (col, fault),
+            int(g[col].rank(ascending=False)[g.service == "compose-post-service"].iloc[0]),
+            F_SVC, RCA)
+
+
 def main():
     conf = pd.read_csv(os.path.join(FINAL, "confirmatory_family_kill.csv"))
     repl = pd.read_csv(os.path.join(FINAL, "replication_family_latency.csv"))
@@ -1158,6 +1315,7 @@ def main():
     software_versions()
     testbed_numbers()
     weight_sensitivity_numbers()
+    pilot_numbers()
 
     df = pd.DataFrame(ROWS)
     dupes = df[df.claim_id.duplicated(keep=False)]

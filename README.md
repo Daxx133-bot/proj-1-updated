@@ -25,7 +25,18 @@ The study also records a structural observation that required no inference: no d
 of a faulted service degraded in 179 of the 180 runs, and the service-level median
 descendant count is zero for every service in every condition. Because that outcome has no
 variance, it cannot be expressed as a correlation, and 88 of the 154 attempted exploratory
-tests are undefined rather than null.
+tests are undefined rather than null. That count has a smaller real denominator: 120 of the
+runs fault a service with no descendants, so 59 of the 60 runs able to show the effect show none.
+
+**The IEEE manuscript is reported as a methodological pilot (Deviation 14, 2026-11-04).** After
+review, and with all results known, it leads with two findings: on the same stored spans,
+attributing a trace's end-to-end latency and errors to all services it touches flags all 95 callee
+pairs under network delay where own-span attribution flags none; and with own-span attribution 349 of
+370 caller pairs degrade against 2 of 190 callee pairs. Against the gateway error rate and end-to-end
+p95, `ancestor_count` shows no association. Those outcomes were registered as exploratory and remain
+so. Claims are limited to deployments with no failure containment. No run was added and no locked
+output changed. The earlier advice to rank services by callers is withdrawn. The PeerJ drafts in
+`paper/draft/` predate this change and are not reframed.
 
 `paper/CLAIMS_LEDGER.md` is the authority on what these data do and do not support. It
 marks every claim the manuscript might make as SUPPORTED, UNSUPPORTED or POST-HOC, and
@@ -186,7 +197,7 @@ data. The preregistered protocol, which tuned weights on Social Network and froz
 Hotel Reservation, was not carried out (Deviation 10). Because the original search favoured
 the metric, this is unlikely to explain a failure to find an association. Deviations from
 the locked plan are logged in `PREREGISTRATION.md` §12 and tabulated in
-`paper/tables/tbl_deviations.csv`; there are thirteen, and the 17 runs invalidated across them
+`paper/tables/tbl_deviations.csv`; there are fourteen, and the 17 runs invalidated across them
 were quarantined and re-collected rather than
 analysed or dropped.
 

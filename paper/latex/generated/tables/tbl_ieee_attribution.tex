@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\centering
+\caption{Pairs flagged as degraded on the same traces under own-span and end-to-end attribution, all campaign runs (post hoc, descriptive). A pair is one run and one other service; a measurable pair has at least 20 traces in the fault window}
+\label{tab:tbl_ieee_attribution}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Fault} & \textbf{Relation} & \textbf{Pairs} & \textbf{Own spans} & \textbf{End-to-end} & \textbf{\makecell[lb]{Measurable\\pairs}} & \textbf{\makecell[lb]{Own spans,\\measurable}} & \textbf{\makecell[lb]{End-to-end,\\measurable}} \\
+\midrule
+kill & callers & 185 & 175 & 175 & 153 & 148 & 148 \\
+kill & callees & 95 & 3 & 20 & 37 & 3 & 14 \\
+kill & unrelated & 570 & 2 & 305 & 398 & 2 & 192 \\
+latency & callers & 185 & 174 & 185 & 183 & 172 & 183 \\
+latency & callees & 95 & 0 & 95 & 87 & 0 & 87 \\
+latency & unrelated & 570 & 0 & 480 & 554 & 0 & 464 \\
+\bottomrule
+\end{tabular}
+\end{table*}
