@@ -1,89 +1,50 @@
 \section{Threats to Validity}
 \label{sec:threats}
 
-\subsection{Pilot Status and Post Hoc Designation}
+\subsection{What the Ground Truth Covers}
 
-The campaign was designed as a confirmatory test and is reported as a pilot. The research questions,
-the choice of gateway outcomes as primary, the attribution replay and the direction denominators were
-all set after the results were known (Deviation 14). The gateway tests had been registered, but only
-as exploratory, and the authors had seen their values when they promoted them, so a reader should
-treat them as generating hypotheses. The replay specification was committed before its first run, but
-its author already knew the stored own-span counts. The change of framing also followed a review that
-asked for it, and it was not free of the results: the caller-count correlation had already failed
-correction. The locked tests are reported in full in Sections~\ref{sec:res-h1}
-and~\ref{sec:res-h2} so that a reader can set this report beside the original plan.
+Fault injection fixes which service was faulted, not everything a failure does. A delay injected
+on a service's interface lengthens traffic in both directions across it, so the ground truth for
+location is the service and the calls touching it, and the ground truth for magnitude exists only
+for delay. For CPU, memory and disk faults the location is known but the amount of work the fault
+removes is not. A killed or paused service emits no spans, and no latency-based score can rank
+it; the pilot shows all three attributions near chance on kill faults, and Study 2 treats those
+faults in a separate, exploratory extension.
 
-\subsection{Sample Size and Ties}
+\subsection{Development Data and Test Data}
 
-The unit of analysis is the service, so the sample sizes are \val{power_sn_n} for Social Network
-and \val{power_hr_n} for Hotel Reservation, the number of services the applications have. Both
-were registered in advance and matched exactly. %[id:power_sn_n_matches] %[id:power_hr_n_matches]
-Repetition makes each service's outcome more precise, which is why each cell was run
-\val{campaign_reps_per_cell} times, but it adds no points to a correlation. Ties tighten the
-bound further: the caller count takes \val{power_sn_levels} distinct values on Social Network
-and \val{power_hr_levels} on Hotel Reservation, which caps the correlation for an outcome
-without ties at \val{power_sn_ceiling} and \val{power_hr_ceiling}. On Hotel Reservation the
-outcome $Y$ was also fully saturated, so results on $Y$ there restate how the outcome was built.
-%[id:saturation_hr_kill_tautological]
-At these sizes no correlation in this paper estimates an effect, including the ones that survive
-correction. Service pairs in the direction counts are not independent either: they share runs,
-services and one host, so those counts are descriptions and carry no interval or test.
+The method was developed on Study 1's spans, and its pilot accuracy is optimistic for that reason.
+The scoring rule was fixed by a unit-test case before any pilot result was computed, but the
+choice of p95 summaries, of the edge-term normalisation and of the candidate set was made by
+people who had seen Study 1. Study 3 tests the rule unchanged on data its designers never saw,
+and Study 2 will test it on data that do not yet exist. The Study 3 registration was committed
+by the analyst before the data were downloaded, with the principal investigator's approval still
+pending at the time of writing.
 
-\subsection{A Predictor Close to Its Outcome}
+\subsection{Instrumentation}
 
-The most serious threat to the preregistered result is conceptual. The outcome counts degraded
-transitive callers and the predictor counts transitive callers, so they coincide whenever every
-ancestor degrades, and on Social Network the whole gap between $\rho = \val{primary_rho}$ and a
-correlation of one rests on user-service. Withholding it raises $\rho$ to
-\val{loo_userservice_rho}, a change \val{loo_swing_ratio} times the size of the next largest,
-in a check specified after the result was known. The saturation measure was registered before
-collection to detect this. The paper therefore gives that correlation no weight as evidence.
+Self time subtracts the intervals of a service's own outgoing calls, measured on one clock. A
+call recorded without a client span hangs the callee's entry span directly under the caller, and
+its interval then mixes two clocks. A span lost in transit removes a boundary and inflates the
+caller's self time. Sampling decides which requests are seen at all. Study 2 samples every request
+and counts the collector's drops; Study 3 inherits whatever RCAEval recorded, including incomplete
+traces, which caused most of its misses (Section~\ref{sec:s3-posthoc}), and its trace time unit is
+inferred by a rule fixed in advance.
 
-\subsection{The Instrument and the Direction Result}
+\subsection{Scope}
 
-Own-span attribution is the instrument behind the direction result, and it is asymmetric. Span
-durations include the wait on callees, a callee's traffic falls when a caller is killed, and a service
-with little traffic in the fault window can show little. The stored counts also depend on a rule that
-skips services with no traces in the window. No callee pair was silent in the replay, but with only
-\val{rp_kill_desc_measurable} of \val{rp_kill_desc_pairs} callee pairs measurable under kill faults, the
-base there is thin. The own-span replay flags one more callee than the stored records, because a persisted window
-holds traces that reached the tracing backend after the live query. Both counts are reported.
+Study 1 ran two applications on one host with Docker Compose. Study 3 adds two systems deployed by
+other researchers on Kubernetes, with fault types that Study 1 did not inject. Study 2 adds two
+applications, a
+second environment and resilience mechanisms, but every environment still runs on one physical
+host, so no result describes packets crossing a physical network, and its Kubernetes runs use a
+different fault injector from its Compose runs. The workloads are synthetic. RCAEval injects faults
+into \val{s3_ob_rc_services} services per system, so its cases cover a small and non-random part of
+each system, and
+any accuracy on it describes those services. None of the results describes production systems.
 
-\subsection{Scope: Naive Benchmark Deployments}
-\label{sec:threat-scope}
+\subsection{Study 1}
 
-Both applications come from one benchmark suite at one commit, chosen because they are
-instrumented and reproducible, not because they sample the space of microservice architectures.
-They ran as naive deployments on one host, with no circuit breaker, bulkhead, service mesh or service
-retry policy (Section~\ref{sec:scope}), and only Social Network sets a client timeout. Containment
-mechanisms exist precisely to change how far a failure travels, so none of the patterns here can be
-assumed for a deployment that has them. The workload is synthetic, fixed at
-\val{protocol_load_users} users with a fixed request mix. Nothing here describes production behaviour.
-Because the dependency graph is rebuilt from observed traffic, it is a property of deployment and
-workload together; production call graphs change from request to request \cite{luo2021}. Even
-here, the traces recover \val{hr_manifest_edges_recovered} of the
-\val{hr_manifest_expected_edges} edges implied by Hotel Reservation's documentation, and the user
-service has one observed caller where the documentation implies two.
-%[id:hr_user_observed_caller_count]
-A different request mix would give it a different predictor value with nothing about the
-deployed system changed, which limits how far any relationship reported here carries to other
-traffic. The gateway outcomes are defined without the graph, and they still depend on that mix.
-
-\subsection{Measurement}
-
-For latency faults, the runner infers that the netem rule is gone from the exit of the injecting
-process. That inference failed at least once (Deviation 4). The cross-run baseline gate added
-afterwards catches a rule that outlives its run, because later baselines then look contaminated,
-but a rule that leaked and cleared within a single run would pass unnoticed, so latency-fault
-recovery times carry an assumption the instrumentation cannot check. Blast-radius counts are
-less exposed, since they come from the fault window itself. The server-span replay of
-Deviation 11 could not cover recovery times on Social Network, because the probe's windows were
-not stored, and those times stand as measured. The baseline window includes the load ramp-up
-(Deviation 13); the same procedure ran in every run and the baseline gate reported no exceptions,
-%[id:integrity_checks_passed]
-but the size of any start-up effect was not measured. Two fault types were studied, a process
-kill and a \val{fault_latency_delay_ms}~ms delay; CPU contention was evaluated in the pilot and
-dropped because its effect was too small to classify reliably. Finally, some testbed values in
-Table~\ref{tab:tbl_ieee_testbed} were queried after the campaign, on \val{testbed_measured_on},
-and no record from the campaign days confirms that the host operating system build and Docker
-Desktop version were unchanged.
+The failure study is a self-report, compiled by the people whose study failed. Each entry cites
+the file or record that documents it, and the repository keeps the withdrawn material in
+quarantine, so a reader can check the account. The account cannot show failures nobody noticed.

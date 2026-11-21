@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\centering
+\caption{Study 2 fault models with their Pumba form on Docker Compose (Kubernetes runs use Chaos Mesh with the same parameters), how each is verified, and the client-observed outcome paired with it}
+\label{tab:tbl_ieee_s2_faults}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabular}{lp{5.4cm}lp{2.0cm}p{5.6cm}}
+\toprule
+\textbf{Fault} & \textbf{Injection} & \textbf{\makecell[lb]{Target\\alive}} & \textbf{Client outcome} & \textbf{Verification} \\
+\midrule
+kill & \texttt{pumba kill -{}-signal SIGKILL} & no & error rate & container stopped, then restored \\
+pause & \texttt{pumba pause -{}-duration hold} & no & error rate & container paused, then resumed \\
+delay & \texttt{pumba netem -{}-duration hold delay -{}-time 500 -{}-jitter 100} & yes & p95 latency & tc qdisc read in the target's namespace before, during and after \\
+loss & \texttt{pumba netem -{}-duration hold loss -{}-percent 20} & yes & p95 latency & tc qdisc read in the target's namespace before, during and after \\
+bandwidth & \texttt{pumba netem -{}-duration hold rate -{}-rate 256kbit} & yes & p95 latency & tc qdisc read in the target's namespace before, during and after \\
+cpu & \texttt{pumba stress -{}-duration hold -{}-stressors '-{}-cpu 2 -{}-cpu-load 100'} & yes & p95 latency & stress process present in the target container \\
+memory & \texttt{pumba stress -{}-duration hold -{}-stressors '-{}-vm 1 -{}-vm-bytes 80\%'} & yes & p95 latency & stress process present in the target container \\
+partial & \texttt{kubectl delete one of two replicas} & yes & error rate & replica count before and after \\
+\bottomrule
+\end{tabular}
+\end{table*}

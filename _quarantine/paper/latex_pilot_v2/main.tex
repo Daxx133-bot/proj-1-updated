@@ -1,0 +1,120 @@
+% IEEE Access manuscript. Build: python paper/build_latex.py
+% Every number is written \val{<claim id>} and printed from paper/numbers.csv; claims that
+% print no number carry a comment naming their claim id. Do not type results into this file.
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs,array,makecell}
+\usepackage{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/values}
+\makeatletter
+\newcommand{\val}[1]{\@ifundefined{val@#1}{\PackageError{values}{Unknown claim id #1}{}}%
+  {\@nameuse{val@#1}}}
+\makeatother
+\newcommand{\Trec}{\ensuremath{T_{\mathrm{rec}}}}
+\newcommand{\HC}{\mathrm{HC}}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\urlstyle{same}
+
+\begin{document}
+
+\title{Attribution and Direction in Trace-Based Failure Measurement for Microservices: A
+Methodological Pilot Study}
+
+\author{Dakshrajsinh~Tank and Badrinath~N%
+\thanks{D.~Tank and Badrinath~N are with the School of Computer Science and Engineering
+(SCOPE), Vellore Institute of Technology, Vellore, India.}%
+\thanks{Corresponding author: [TO FILL: corresponding author name and email].}}
+
+\markboth{IEEE Access}{Tank and N: Attribution and Direction in Trace-Based Failure
+Measurement}
+
+\maketitle
+
+\begin{abstract}
+Distributed traces are a cheap way to measure how far a microservice failure spreads, but the
+answer depends on how a trace's latency and errors are charged to services. This methodological
+pilot reports \val{campaign_runs_total} fault-injection runs on two DeathStarBench applications,
+of \val{sn_services} and \val{hr_services} services, deployed without circuit breakers, bulkheads
+or service retries. The campaign was preregistered to test caller count against degraded callers.
+That outcome counts a subset of its own predictor, so the study was reframed as a pilot after the
+results were known. Two findings lead. Charging end-to-end latency and errors to every service on
+a trace flagged \val{rp_lat_desc_e2e} of \val{rp_lat_desc_pairs} callee pairs under network delay,
+where each service's own spans flagged \val{rp_lat_desc_own}. With own-span attribution,
+degradation reached \val{dir_all_anc_degraded} of \val{dir_all_anc_pairs} caller pairs and
+\val{dir_all_desc_degraded} of \val{dir_all_desc_pairs} callee pairs, although only
+\val{dir_all_desc_runs_able} runs could show a degraded callee and span durations include time
+spent waiting on callees. Against outcomes defined without the graph, caller count showed no
+association with gateway error rate ($\rho = \val{gwt_sn_kill_x_rho}$) or end-to-end p95
+($\rho = \val{gwt_sn_lat_x_rho}$) on Social Network, where degree and a hybrid centrality metric
+tracked p95 under delay (adjusted $p = \val{gwt_sn_lat_hc_bh}$, exploratory). No such test was
+significant on Hotel Reservation, and the preregistered test did not survive correction (adjusted
+$p = \val{primary_p_bh_locked}$). Claims are limited to these naive benchmark deployments, and
+scripts regenerate every number from the logged data.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Distributed tracing, failure propagation, fault injection, measurement validity, microservices,
+pilot study.
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/threats}
+\input{sections/conclusion}
+
+\section*{Data Availability}
+The code, the raw campaign data (trace spans for every run, run records and the reconstructed
+dependency graphs) and the analysis outputs are available at
+\url{https://github.com/Daxx133-bot/proj-1-updated} and will be archived at Zenodo (DOI: [TO
+FILL]). A single build script regenerates every number, table and figure in this paper from
+the logged data. Three supplementary files accompany the paper in the repository: S1, the
+leave-one-out recomputation of Section~\ref{sec:res-h1}
+(\texttt{paper/tables/tbl\_leave\_one\_out.csv}); S2, the unrounded recovery-time estimates of
+Section~\ref{sec:res-trec} (\texttt{paper/tables/tbl\_trec\_supplementary.csv}); and S3, the
+exact-enumeration p-values for the confirmatory family
+(\texttt{analysis/final/exact\_p\_supplement.csv}). The folder \texttt{analysis/final} also holds
+the attribution replay with the direction counts (\texttt{attribution\_direction\_replay.md}) and
+the deployment audit (\texttt{containment\_audit.csv}). Code is released under the MIT licence,
+and data and figures under CC BY 4.0.
+
+\section*{Acknowledgment}
+The authors used an AI assistant (Claude, Anthropic) for code development support and
+language editing. The authors performed all experiments and verified all content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{generated/references}
+
+\appendices
+\section{Deviations from the Preregistered Plan}
+\label{app:deviations}
+Table~\ref{tab:tbl_ieee_deviations} lists every departure from the locked plan with its date,
+the runs it affected and the action taken; Section~\ref{sec:deviations} summarises them. The
+repository holds the full record, with a description of each deviation and of the change made.
+\input{generated/tables/tbl_ieee_deviations}
+
+\begin{IEEEbiographynophoto}{Dakshrajsinh Tank}
+is a B.Tech student with the School of Computer Science and Engineering (SCOPE), Vellore
+Institute of Technology, Vellore, India. [TO FILL: photograph and biography]
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Badrinath N}
+is an Associate Professor with the School of Computer Science and Engineering (SCOPE), Vellore
+Institute of Technology, Vellore, India. [TO FILL: photograph and biography]
+\end{IEEEbiographynophoto}
+
+\end{document}

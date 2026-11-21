@@ -1,0 +1,3 @@
+# RCAEval RE2, Zenodo 10.5281/zenodo.14590730, verified by analysis/study3/fetch_rcaeval.py
+RE2-OB.zip  md5:b9e23f8842c404b396ffd2becff15de4  sha256:0605a36cdcad8a6ae0107f2357c9c91ecee2c4ab5d72579bffea0372d9747513  1191025569 bytes
+RE2-TT.zip  md5:a7fbcd1ada406067dcc50771ae398408  sha256:6706311d2c00d9f5a335f73f6a11f4ad4417522abed7e7ee8c88b8e898088805  2801345134 bytes

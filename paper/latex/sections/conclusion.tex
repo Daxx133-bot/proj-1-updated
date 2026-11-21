@@ -1,28 +1,19 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-This methodological pilot took \val{campaign_runs_total} balanced fault-injection runs on two naive
-benchmark deployments and asked what a trace-based measurement of failure spread can and cannot show.
-The campaign was preregistered as a test of graph-based ranking, and it is reported as a pilot because
-its primary outcome counted a subset of its own predictor. No run was added, and the change of emphasis
-is logged as a deviation.
+Trace-based failure measurement rests on a rule that charges a request's time to services, and
+this paper validated one such rule against injected ground truth. Decomposing traces into the self
+time of each service and the edge time of each call located the injected service in the pilot on
+which the method was developed and, in a replication registered before its data were downloaded,
+on \val{s3_cases_found} faults in two systems that other researchers deployed: top-1 credit
+\val{s3_all_all_dec_top1}, against \val{s3_all_all_e2e_top1} for end-to-end and
+\val{s3_all_all_incl_top1} for inclusive attribution, with both registered tests significant after
+correction. Its misses came from missing parent links, which move the wait for a callee into the
+caller's own time, and a dead service stays out of reach of any latency attribution.
 
-Attribution decides the answer. On the same spans, under network delay, charging end-to-end latency and
-errors to every service on a trace flagged all \val{rp_lat_desc_pairs} callee pairs and most unrelated
-pairs, and own spans flagged none. With own-span attribution, degradation reached
-\val{dir_all_anc_degraded} of \val{dir_all_anc_pairs} caller pairs and \val{dir_all_desc_degraded} of
-\val{dir_all_desc_pairs} callee pairs. That direction finding holds for the
-\val{dir_all_desc_runs_able} runs and \val{dir_all_desc_services} services that could show it, its
-firmest part comes from latency faults, and span durations favour it by including the wait on callees.
-
-Ranking remains open. The preregistered correlation of caller count with degraded callers did not survive
-correction, %[id:conf_family_significant] %[id:repl_family_significant]
-and against the gateway's error rate and end-to-end p95 it was gone. Degree and the hybrid metric tracked
-p95 under delay on Social Network, in an exploratory family and in one application and fault type. No
-ranking is recommended on this evidence.
-
-For researchers, the pilot shows three steps that are easy to skip: attributing latency and errors to
-each service's own spans, stating how many runs could have shown an effect, and choosing an outcome that
-does not restate its predictor. All of it applies to deployments without failure containment, and a study
-with more services, locked gateway outcomes and containment as a condition is needed before any of it is
-generalised. Every number in this paper can be regenerated from the logged campaign data.
+The campaign on which the method was developed failed as a test of its own hypothesis, and its
+\val{failures_n} failures are reported with how each was found and what it changed. Study 2 tests
+the method, and the open questions about propagation and ranking, on \val{design_apps}
+applications in two deployment environments and under the resilience mechanisms that production
+systems use; its registration is to be locked before its first run. Every number in this paper is
+produced by a script from logged or published data.

@@ -1,0 +1,103 @@
+\section{Study 1: A Preregistered Campaign as Pilot and Failure Study}
+\label{sec:study1}
+
+\subsection{What Was Run}
+
+Study 1 was a preregistered \cite{nosek2018} fault-injection campaign on the Social Network and
+Hotel Reservation applications of DeathStarBench \cite{gan2019}, deployed with Docker Compose on
+one host. Each of the \val{sn_services} and \val{hr_services} non-gateway services received a
+process kill and a \val{fault_latency_delay_ms}~ms network delay, \val{campaign_reps_per_cell}
+times each, for \val{campaign_runs_total} runs, and the raw spans of every run were stored. Its
+locked primary test related a service's number of transitive callers to the number of those
+callers that degraded. The test did not survive correction (adjusted
+$p = \val{primary_p_bh_locked}$), and review then found the design itself unsound
+(Table~\ref{tab:tbl_ieee_failures}). Study 1 is therefore reported in two roles: as the pilot on
+which the attribution method was developed, and as a failure study. None of its results is
+confirmatory. Table~\ref{tab:tbl_ieee_testbed} records the host, the software versions and the
+run timing.
+
+\input{generated/tables/tbl_ieee_testbed}
+
+\subsection{Pilot Validation of the Attribution}
+\label{sec:pilot}
+
+The \val{p1_lat_all_runs} latency runs have a known answer: one named service had
+\val{fault_latency_delay_ms}~ms added to its network interface. Each run's stored baseline and
+fault windows were scored with M1, M2 and M3 (Section~\ref{sec:method}), with every non-gateway
+service of the application as a candidate (Fig.~\ref{fig:pilot}). The decomposed attribution
+ranked the injected service first in \val{p1_lat_all_dec_top1} of the runs (95\% cluster-bootstrap
+interval \val{p1_lat_all_dec_lo} to \val{p1_lat_all_dec_hi}), against \val{p1_lat_all_e2e_top1}
+for end-to-end and \val{p1_lat_all_incl_top1} for inclusive attribution. Its mean rank for the
+injected service was \val{p1_lat_all_dec_rank}, against \val{p1_lat_all_e2e_rank} and
+\val{p1_lat_all_incl_rank}. The paired difference from end-to-end attribution was
+\val{p1_lat_all_diff_e2e} (\val{p1_lat_all_diff_e2e_lo} to \val{p1_lat_all_diff_e2e_hi}).
+
+The decomposition also recovered the size of the fault. On the injected service's own calls the
+median edge time rose by \val{p1_lat_all_edge_out_ms}~ms, and on the calls into it by
+\val{p1_lat_all_edge_in_ms}~ms, against the \val{fault_latency_delay_ms}~ms injected, while its
+self time changed by \val{p1_lat_all_self_ms}~ms. A delay on a service's interface belongs on
+the calls that cross it, and that is where the decomposition put it.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{generated/figures/fig_pilot_localisation.pdf}
+\caption{Pilot on the Study 1 latency runs. (a) Top-1 localisation credit of the three
+attributions with cluster-bootstrap intervals. (b) Median edge-time increase on the injected
+service's calls in each run, against the injected delay.}
+\label{fig:pilot}
+\end{figure*}
+
+Kill faults are different. A killed service emits no spans, so no latency-based score can rank
+it, and all three methods were near chance: \val{p1_kill_all_e2e_top1}, \val{p1_kill_all_incl_top1}
+and \val{p1_kill_all_dec_top1}. Study 2 registers a separate extension for faults that silence
+the target.
+
+These numbers come from the data the method was designed on, and they are reported as a pilot.
+The scoring rule was fixed by a unit-test case before any pilot result was seen, but a fair test
+needs data the method has never met, which Studies 2 and 3 provide.
+
+\subsection{Failure Study}
+\label{sec:failures}
+
+Table~\ref{tab:tbl_ieee_failures} lists \val{failures_n} things that went wrong in Study 1, in the order
+they arose, with how each was found, what it cost and what Study 2 does instead. Four of them
+change what Study 1 can be said to have shown.
+
+\input{generated/tables/tbl_ieee_failures}
+
+\emph{The graph came from other traffic} (F9). The Social Network dependency graph was captured
+from an hour of traces that included traffic the campaign's workload never produced, and
+\val{graph_edges_absent} of its edges appear in no campaign window. Those edges supply the
+ancestors of user-service that showed no degradation in any run, and user-service was the only service whose
+measured callers fell short of its graph callers. The primary correlation of
+\val{primary_rho} owed its distance from a perfect correlation to that one service, so the single
+piece of empirical content in the preregistered test was an artifact of graph construction.
+
+\emph{The outcome restated the predictor} (F10). Degraded callers are a subset of callers, so
+the two correlate by construction whenever most callers degrade, and most did. Against the
+gateway's error rate under kill faults, an outcome that does not mention the graph, the caller
+count correlated at $\rho = \val{gwt_sn_kill_x_rho}$.
+
+\emph{Attribution and denominators shaped the propagation result} (F2, F11). Replayed on the same
+spans, end-to-end attribution flagged \val{rp_lat_desc_e2e} of \val{rp_lat_desc_pairs} callee
+pairs under delay where own spans flagged \val{rp_lat_desc_own}. The headline that no callee
+degraded in \val{descendant_affected_runs_zero} of \val{campaign_runs_total} runs had a true
+denominator of \val{dir_all_desc_runs_able} runs, from \val{dir_all_desc_services} services, because
+most faulted services had no callee at all.
+
+\emph{The baselines were neither stationary nor complete} (F7, F8). \val{p3_trend_runs} of the
+\val{p3_runs} baseline windows show a latency trend, and in Hotel Reservation the first half of a
+baseline holds \val{p3_hr_first_half_mean} traces on average against \val{p3_hr_second_half_mean}
+in the second. Two causes are confounded and cannot be separated in these data: the load
+generator's ramp-up, and a tracing query that returned only the most recent
+\val{jaeger_query_limit} traces per service.
+
+Not everything failed. The degradation rule's false-positive rate, measured afterwards on pairs of
+fault-free baselines, was \val{p2_hr_own_fpr_pct}\% on Hotel Reservation and
+\val{p2_sn_own_fpr_pct}\% on Social Network. With own-span attribution, \val{p6_all_caller_pct}\%
+of caller pairs degraded (cluster-bootstrap interval \val{p6_all_caller_lo_pct} to
+\val{p6_all_caller_hi_pct}\%) against \val{p6_all_callee_pct}\% of callee pairs
+(\val{p6_all_callee_lo_pct} to \val{p6_all_callee_hi_pct}\%). The callee share is sensitive to the
+threshold, though: at a factor of \val{p4_lenient_factor} and a floor of
+\val{p4_lenient_floor_ms}~ms it rises to \val{p4_lenient_lat_callees_pct}\% under delay. These
+pilot proportions motivate hypothesis H2 of Study 2 and are not evidence for it.

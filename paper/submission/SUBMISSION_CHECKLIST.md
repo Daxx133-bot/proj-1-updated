@@ -14,7 +14,7 @@ Written by `paper/make_checklist.py`. PASS means the build output meets the requ
 | Figure legends supplied | PASS |  |
 | Each table supplied as a separate .docx with a title | PASS | 10 tables |
 | Supplementary data files named in table footnotes supplied | PASS | Supplementary_recovery_time_raw.csv |
-| Every reference in the list is cited in the text | TO DO | 35 listed, 15 cited |
+| Every reference in the list is cited in the text | TO DO | 51 listed, 15 cited |
 | Every reference has a DOI or URL | PASS |  |
 | No drafting markers, unresolved citations or [TO WRITE] in the manuscript | PASS |  |
 | Number audit: every number traced to numbers.csv (0 unmatched) | PASS | paper/number_audit.txt, 0 unmatched |

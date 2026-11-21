@@ -3,83 +3,56 @@
 
 \IEEEPARstart{A}{} microservice application is assembled from many small services that talk to
 each other over the network and can be built, deployed and scaled one at a time
-\cite{dragoni2017,jamshidi2018}. Teams adopt the style for that independence, and pay for it
-in operations. A systematic review of grey literature records the pains practitioners report
-alongside the gains \cite{soldani2018}, and performance engineering for these systems has its
-own list of open research problems \cite{heinrich2017}. Failure is near the top of that list.
-A study of hundreds of cloud service outages draws lessons about why such systems stop
-working \cite{gunawi2016}, and an industrial survey of microservice systems reports that
-faults are slow to diagnose \cite{zhou2021}.
+\cite{dragoni2017,jamshidi2018}. Teams adopt the style for that independence and pay for it in
+operations \cite{soldani2018,heinrich2017}. Failures are hard to diagnose in such systems
+\cite{gunawi2016,zhou2021}, and distributed traces, which record each request as a tree of timed
+spans across services \cite{sigelman2010}, have become the main evidence used to find where a
+failure sits and how far it spreads.
 
-Operators would like to know in advance which services deserve hardening first. Injecting
-faults into every service answers that directly, but each answer costs a run per service and
-per fault type. A cheaper answer can be read from the dependency graph. Graph measures have
-long served as indicators of importance \cite{freeman1978}, and network measures computed on
-software dependency graphs have predicted which components accumulate defects
-\cite{zimmermann2008}. Applied to a service graph, the familiar reading is that a service
-calling many others is a hub, and a hub is dangerous. This project started from that reading,
-with a metric called hybrid criticality that scales out-degree centrality by fan-out.
+Every such use rests on an attribution rule: some way of charging a request's time and errors to
+individual services. Root-cause localisation methods rank services by anomalies in their spans
+\cite{yu2021microrank,li2021tracerca,lee2023eadro,yu2023nezha}, chaos experiments read the
+blast radius of an injected fault from traces \cite{basiri2016}, and criticality studies relate
+graph position to measured impact. The rule is rarely validated on its own terms, against a case
+where the location and size of the fault are known.
 
-Testing any such ranking needs an instrument first. Distributed tracing is the usual one, and
-it raises two questions that ranking studies tend to pass over. How are a trace's latency and
-errors charged to individual services? And which services could have shown an effect at all?
-A wrong answer to the first makes services far from a failure look degraded. Leaving the second
-unanswered lets a count of unaffected services stand for runs in which nothing could have been
-affected. This paper is about those two questions.
+This paper validates one rule against injected ground truth. A trace is decomposed into the
+exclusive time each service spends on its own work and the edge time each call spends between two
+services, and a fault is located at the service whose self time and incident edges explain the
+observed slowdown. Fault injection supplies the ground truth: the injected service and, for a
+network delay, the injected amount.
 
-The work began as a preregistered \cite{nosek2018} fault-injection campaign on two applications
-of the DeathStarBench suite \cite{gan2019}. All \val{campaign_runs_total} planned runs completed.
-Each analysable service received a process kill and an injected network delay,
-\val{campaign_reps_per_cell} times each, and the raw spans of every run were stored. The locked
-primary test compared the number of a service's transitive callers with the number of those
-callers that degraded. Review of the manuscript exposed the flaw in that design: the outcome
-counts a subset of the predictor, so their correlation is partly fixed before anything is
-measured. With \val{sn_services} and \val{hr_services} services, the campaign could not carry a
-general claim about ranking in any case. It is therefore reported as a methodological pilot. No
-run was added. The change of emphasis came after the results were known and is recorded as
-Deviation 14, and the locked tests keep their verdicts in Section~\ref{sec:res-h1}.
+The evidence comes from three studies, each with a different role. Study 1 is a preregistered
+campaign by the authors whose primary test failed and whose design a later review found unsound. It is
+reported as the pilot on which the method was developed and as a failure study of
+\val{failures_n} things that went wrong, several of which manufactured or hid results. Study 2 is a confirmatory campaign
+on \val{design_apps} applications with \val{design_services} services, two deployment environments,
+\val{design_faults} fault models and resilience mechanisms including retries, timeouts, circuit
+breakers, bulkheads, autoscaling and a service mesh; its design and testbed are given here and
+registered before its first run. Study 3 is a preregistered replication on RCAEval
+\cite{pham2024rcaeval}, a public benchmark collected by other researchers on systems the authors
+did not deploy, registered before its data were downloaded. On its \val{s3_cases_found} cases the
+decomposition ranked the injected service first with credit \val{s3_all_all_dec_top1}, against
+\val{s3_all_all_e2e_top1} for end-to-end and \val{s3_all_all_incl_top1} for inclusive attribution,
+and its misses traced to calls whose parent spans were missing from the trace.
 
-Two measurement findings lead. The first is that attribution decides what a trace-based study
-sees. Replaying both rules on the same spans under network delay, charging end-to-end latency
-and errors to every service on a trace flagged all \val{rp_lat_desc_pairs} callee pairs and
-\val{rp_lat_unrel_e2e} of \val{rp_lat_unrel_pairs} unrelated pairs, and each service's own spans
-flagged none of either. The second is direction. With own-span attribution, degradation reached
-\val{dir_all_anc_degraded} of \val{dir_all_anc_pairs} caller pairs and
-\val{dir_all_desc_degraded} of \val{dir_all_desc_pairs} callee pairs. That result comes with
-limits this paper states alongside it: only \val{dir_all_desc_runs_able} of the
-\val{campaign_runs_total} runs faulted a service that has callees at all, and a span's duration
-includes time spent waiting on callees.
-
-Outcomes defined without reference to the graph tell a different story about ranking. The
-correlation of $\rho = \val{primary_rho}$ between caller count and degraded callers disappears
-against the gateway's error rate under kill faults ($\rho = \val{gwt_sn_kill_x_rho}$) and its
-end-to-end p95 under latency faults ($\rho = \val{gwt_sn_lat_x_rho}$). On those outcomes, degree
-and the hybrid metric track p95 under delay on Social Network. These tests sit in the locked
-exploratory family, they were made primary only after the results were known, and they support
-no recommendation for ranking services.
-
-The paper makes two primary contributions and two supporting ones:
+The paper makes one principal contribution and two supporting ones:
 \begin{itemize}
-\item A measurement across a full fault-injection campaign of a pitfall in trace-based
-attribution, in which a request's end-to-end latency and errors are charged to every service on
-its path, comparing both rules on the same spans.
-\item Evidence, with its denominators and limits stated, that in the studied deployments
-degradation reaches the callers of a failed service and rarely its callees, and that under network
-delay this direction is invisible with end-to-end attribution.
-\item A worked case of an outcome defined over the graph misleading a correlation study, shown
-by replacing it with outcomes measured at the gateway.
-\item An artifact in which a script regenerates every number in the paper from the logged
-campaign data.
+\item a decomposition of trace time into exclusive service time and inter-service edge time, with a
+fault-location score derived from it, validated against injected ground truth for location and,
+under network delay, for magnitude, and compared with end-to-end and inclusive attribution and
+with published trace-based localisers;
+\item a failure study of a preregistered fault-injection campaign, tracing each failure to how it
+was found and to the design change that prevents it;
+\item a registered confirmatory design, with its testbed, power analysis and run budget, and an
+artifact in which scripts regenerate every reported number from logged data.
 \end{itemize}
 
-Every claim here is limited to naive deployments: the benchmark stacks as published, with no
-circuit breaker, bulkhead, service mesh or retry policy on service calls
-(Section~\ref{sec:scope}). Containment could change how far a failure travels, and it was not
-studied. A pilot on \val{fault_invariant_services_all_total} services on one host supports no
-estimate of effect size and no claim about production systems.
+The paper makes no recommendation about ranking services by graph position. Study 1's evidence on
+that question did not survive scrutiny, and Study 2 registers the conditions under which a
+recommendation would be made.
 
-Section~\ref{sec:related} reviews related work and Section~\ref{sec:problem} gives the definitions
-and research questions. Section~\ref{sec:method} describes the testbed and the method,
-Section~\ref{sec:results} reports the results and Section~\ref{sec:discussion} interprets them.
-Section~\ref{sec:threats} discusses threats to validity and Section~\ref{sec:conclusion}
-concludes.
+Section~\ref{sec:related} reviews related work and Section~\ref{sec:method} defines the
+attribution. Sections~\ref{sec:study1}, \ref{sec:study2} and~\ref{sec:study3} report the three
+studies. Section~\ref{sec:discussion} discusses the findings, Section~\ref{sec:threats} the
+threats to validity, and Section~\ref{sec:conclusion} concludes.

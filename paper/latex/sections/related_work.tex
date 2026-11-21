@@ -1,97 +1,67 @@
 \section{Related Work}
 \label{sec:related}
 
-\subsection{Graph Measures and Network Failures}
+\subsection{Tracing and Attribution}
 
-Freeman's account of centrality separated several ideas of what makes a node central, some
-resting on a node's direct ties and others on the shortest paths that pass through it, and
-gave them normalised forms that remain standard \cite{freeman1978}. Path-based measures became
-practical on large graphs once Brandes published a fast algorithm for betweenness
-\cite{brandes2001}. The graph library used in this study, NetworkX \val{version_networkx}
-\cite{hagberg2008}, implements that algorithm.
+Dapper set out the span model most tracing systems still follow \cite{sigelman2010}. Canopy
+showed how far trace analysis can go once spans are aggregated into higher-level features at
+scale \cite{kaldor2017}. Production call graphs change from request to request
+\cite{luo2021}, so any graph read from traces is a property of the traffic that produced it, a
+point Study 1 learned the hard way. Traces are usually sampled, and sampling decides which requests
+an analysis can see \cite{lascasas2019}. Attribution itself, the question of which part of a
+request's time belongs to which service, is mostly treated as a preprocessing step; the
+decomposition here makes it the object of validation.
 
-Network science has studied how graphs respond to the loss of nodes. Albert, Jeong and
-Barab\'asi examined the tolerance of complex networks to errors and to attacks
-\cite{albert2000}, and Motter and Lai examined attacks on complex networks that work through
-cascades \cite{motter2002}. In a running microservice system a failed service stays in the call
-graph, and its effect appears as latency and errors in the services around it, which have to be
-measured on the system itself.
+\subsection{Root-Cause Localisation}
 
-Software engineering adopted graph measures early. Zimmermann and Nagappan computed network
-measures on the dependency graph of a large software system and found that they helped predict
-which components would contain defects \cite{zimmermann2008}, and Ma and colleagues built a
-service dependency graph to analyse and test microservice systems \cite{ma2018}. The present
-study shares their premise that a component's position in a dependency graph says something
-about its risk. Its outcome is different: how far a run-time failure spreads under load, which
-depends on the call pattern of the running system and not on the code alone.
+A large body of work localises the root cause of an anomaly already under way. Pinpoint addressed
+problem determination in Internet services \cite{chen2002}. For microservices, Microscope and
+MicroRCA rank causes on graphs of the running system \cite{lin2018,wu2020}, Seer and Sage learn
+performance-debugging models from traces \cite{gan2019seer,gan2021}, MicroRank combines a
+PageRank-style walk with spectrum analysis \cite{yu2021microrank}, TraceRCA mines services that
+co-occur with anomalous traces \cite{li2021tracerca}, CIRCA and Groot reason over causal and event
+graphs \cite{li2022circa,wang2021groot}, and Eadro and Nezha combine traces with logs and metrics
+\cite{lee2023eadro,yu2023nezha}. Surveys document how hard diagnosis remains
+\cite{zhou2021,soldani2022}. These methods consume per-service signals derived from traces and so
+inherit whatever attribution produced them. The decomposition is not a competitor to them as a
+full diagnosis system; it is a way of producing the per-service and per-call signals they read, and
+Study 3 compares it with MicroRank and TraceRCA on the same cases.
 
-\subsection{Fault Injection and Chaos Engineering}
+\subsection{Benchmarks and Evaluation}
 
-Injecting faults into a running system is now an established way to learn how it behaves under
-stress. Basiri and colleagues describe chaos engineering as practised at Netflix, where
-controlled experiments on production systems build confidence that they tolerate failure
-\cite{basiri2016}, and Basiri and colleagues later described automating chaos experiments in
-production \cite{basiri2019}. For microservices, Gremlin offered systematic resilience testing by injecting
-faults between services \cite{heorhiadi2016}, and Meiklejohn and colleagues brought fault
-injection testing down to the level of individual services \cite{meiklejohn2021}.
-Lineage-driven fault injection reasons backwards from how a correct result was produced to
-choose the faults most likely to expose a bug \cite{alvaro2015}. Not every failure is a crash.
-Huang and colleagues describe gray failure, in which a component keeps running while working
-badly, as a central weakness of cloud-scale systems \cite{huang2017}; an injected network delay
-is one controlled form of such a partial failure.
+RCAEval collects faults injected into Online Boutique, Sock Shop and Train Ticket with metrics,
+logs and traces \cite{pham2024rcaeval}. A recent analysis of RCAEval shows that it injects faults
+into only \val{s3_ob_rc_services} services per system, so a ranker that reads no telemetry already places the culprit
+among its top five in nearly every case \cite{buljic2026}. Study 3 therefore reports top-1 credit
+against a uniform reference, and Study 2 injects faults into every service. Detection thresholds
+calibrated on normal operation have been proposed for per-service error detection
+\cite{decastro2026}; Study 2 calibrates its degradation thresholds the same way, on no-fault runs.
 
-These tools search for bugs or confirm that fallbacks work. This study uses fault injection
-for a narrower purpose. Two fault types are injected into each service in turn in a fixed,
-balanced design, and the known cause lets one measurement rule be compared with another on the
-same spans. The faults serve as a test of the instrument.
+\subsection{Fault Injection, Resilience and Graph Measures}
 
-\subsection{Call Graphs from Traces}
+Chaos engineering injects faults into running systems to build confidence that they tolerate
+failure \cite{basiri2016,basiri2019}, and tools inject faults between services
+\cite{heorhiadi2016} or within single services \cite{meiklejohn2021}; lineage-driven injection
+chooses faults by reasoning about how results were produced \cite{alvaro2015}. Partial and gray
+failures, where a component keeps running but works badly \cite{huang2017}, and metastable
+failures, where retries and load sustain a failure after its trigger is gone \cite{bronson2021},
+show why resilience mechanisms change how far a failure travels. Graph measures have long served as
+indicators of importance \cite{freeman1978,brandes2001,bonacich1987,brin1998} and have predicted
+defect-prone software components \cite{zimmermann2008}; network studies examine tolerance to errors
+and cascades \cite{albert2000,motter2002}. Study 1 began from that tradition, and its failure is
+part of the motivation for measuring before ranking.
 
-Distributed tracing makes it possible to recover the service graph from what the system
-actually does. Dapper set out the model most tracing systems still follow: a request carries a
-trace context across service boundaries, each unit of work becomes a span with a parent, and a
-request becomes a tree of spans \cite{sigelman2010}. A parent span in one service with a child
-span in another gives a caller-to-callee edge, which is how the graphs in this study were
-built. Graphs recovered this way depend on the traffic that produced them. Luo and colleagues
-found the call graphs in Alibaba's production traces to be highly dynamic, changing from one
-request to the next \cite{luo2021}. The benchmark graphs here are small and their workload is
-fixed, but the same dependence on traffic reaches the predictor
-(Section~\ref{sec:threat-scope}).
+\subsection{Preregistration}
 
-\subsection{Failure Diagnosis}
-
-A large body of work starts from an anomaly that is already under way and tries to find its
-source. Pinpoint addressed problem determination in large, dynamic Internet services
-\cite{chen2002}. For microservices, Microscope
-locates performance problems with causal graphs \cite{lin2018}, MicroRCA ranks candidate root
-causes on a graph of the running system \cite{wu2020}, and Seer applies large-scale data
-analysis to performance debugging in cloud microservices \cite{gan2019seer}. An industrial
-survey documents how hard such diagnosis is in practice and contributes a benchmark with
-injected faults \cite{zhou2021}, and Soldani and Brogi survey anomaly detection and
-root-cause analysis for service-based cloud applications \cite{soldani2022}. These methods use
-the graph together with live per-service metrics after a problem has begun, so they depend on the
-kind of attribution examined here. The attribution results of Section~\ref{sec:res-attribution} and
-the direction results of Section~\ref{sec:res-direction} may interest that work, although no
-diagnosis method was studied.
-
-\subsection{Preregistration and Multiple Testing}
-
-Preregistration separates the analyses planned before data are seen from those devised
-afterwards, so that a reader can tell a test of a prediction from a search through the data
-\cite{nosek2018}. With \val{conf_family_size} tests in each family, %[id:repl_family_size]
-a correction for multiple testing was unavoidable. The false discovery rate was controlled
-with the Benjamini-Hochberg procedure \cite{benjamini1995}, which bounds the expected share
-of false positives among reported discoveries and gives up less power than a family-wise
-correction.
+Preregistration separates analyses planned before data are seen from those devised afterwards
+\cite{nosek2018}, and registered reports extend the idea to peer review of the design before the
+results exist \cite{chambers2013}. Study 1 controlled multiple testing with the Benjamini-Hochberg
+procedure \cite{benjamini1995}; the small confirmatory families of Studies 2 and 3 use Holm's
+procedure.
 
 \subsection{Research Gap}
 
-Graph measures have been used to rank software components by defect risk
-\cite{zimmermann2008}, network studies examine tolerance to errors, attacks and cascades
-\cite{albert2000,motter2002}, fault-injection tools test whether a system tolerates
-failure \cite{basiri2016,heorhiadi2016,meiklejohn2021}, and diagnosis methods use the graph
-once an anomaly is under way \cite{wu2020,lin2018}. All of them need some way to charge an effect
-to a component. To the authors' knowledge, none of the works cited here measures, across a balanced
-fault-injection campaign, how the attribution rule changes which services a trace-based measurement
-flags, or reports the direction of propagation together with the runs and services able to show it.
-This pilot reports both, and it reports the design flaw in its own preregistered test.
+To the authors' knowledge, none of the works cited validates a trace-attribution rule against
+injected ground truth for both the location and the magnitude of a fault, across applications,
+environments and resilience mechanisms, with a registered design and an out-of-sample
+replication on data collected by others.

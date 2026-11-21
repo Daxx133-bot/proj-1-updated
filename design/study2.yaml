@@ -1,0 +1,119 @@
+# Study 2 design (DRAFT until preregistration_v4/study2_campaign.md is locked).
+# Every count and time the manuscript quotes about the design is computed from this file by
+# tools/v4/make_manifest.py; nothing about the design is typed into the manuscript.
+
+seed: 20261120                      # run-order randomisation, Locust, subsampling, bootstrap
+
+applications:
+  socialnetwork:
+    source: DeathStarBench 6ecb097
+    protocol: thrift
+    gateway: nginx-web-server
+    services: [compose-post-service, home-timeline-service, media-service, post-storage-service,
+               social-graph-service, text-service, unique-id-service, url-shorten-service,
+               user-mention-service, user-service, user-timeline-service]
+    environments: [compose, kubernetes]
+    mixes: {default: {compose_post: 3, read_home_timeline: 5, read_user_timeline: 2},
+            write_heavy: {compose_post: 6, read_home_timeline: 2, read_user_timeline: 2}}
+  hotelreservation:
+    source: DeathStarBench 6ecb097
+    protocol: grpc
+    gateway: frontend
+    services: [geo, profile, rate, recommendation, reservation, search, user]
+    optional_services: [review, attractions]     # included if the frozen workload graph reaches them
+    environments: [compose, kubernetes]
+    mixes: {default: {hotel_search: 6, make_reservation: 2, get_user: 2, get_recommendations: 1},
+            write_heavy: {hotel_search: 3, make_reservation: 6, get_user: 1, get_recommendations: 1}}
+  mediamicroservices:
+    source: DeathStarBench 6ecb097
+    protocol: thrift
+    gateway: nginx-web-server
+    services: [unique-id-service, movie-id-service, text-service, rating-service, user-service,
+               compose-review-service, review-storage-service, user-review-service,
+               movie-review-service, cast-info-service, plot-service, movie-info-service]
+    environments: [compose, kubernetes]
+    mixes: {default: {compose_review: 3, read_movie_info: 5, read_user_reviews: 2},
+            write_heavy: {compose_review: 6, read_movie_info: 2, read_user_reviews: 2}}
+  onlineboutique:
+    source: microservices-demo v0.10.7 (images pinned by digest at lock)
+    protocol: grpc
+    gateway: frontend
+    services: [adservice, cartservice, checkoutservice, currencyservice, emailservice,
+               paymentservice, productcatalogservice, recommendationservice, shippingservice]
+    environments: [kubernetes]                   # no upstream Compose deployment
+    mixes: {default: {browse: 6, add_to_cart: 2, checkout: 1, set_currency: 1},
+            write_heavy: {browse: 3, add_to_cart: 4, checkout: 3, set_currency: 1}}
+
+injectors:                           # one tool per environment, the same fault parameters
+  compose: pumba, image pinned by digest; network rules verified with tc in the target namespace
+  kubernetes: Chaos Mesh (PodChaos, NetworkChaos, StressChaos), version pinned; Pumba cannot reach containerd-managed pods in kind
+faults:                              # injected into one application service at a time
+  kill:      {tool: pumba, args: "kill --signal SIGKILL", target_alive: false, outcome: error_rate}
+  pause:     {tool: pumba, args: "pause --duration {hold}", target_alive: false, outcome: error_rate}
+  delay:     {tool: pumba, args: "netem --duration {hold} delay --time 500 --jitter 100", target_alive: true, outcome: p95}
+  loss:      {tool: pumba, args: "netem --duration {hold} loss --percent 20", target_alive: true, outcome: p95}
+  bandwidth: {tool: pumba, args: "netem --duration {hold} rate --rate 256kbit", target_alive: true, outcome: p95}
+  cpu:       {tool: pumba, args: "stress --duration {hold} --stressors '--cpu 2 --cpu-load 100'", target_alive: true, outcome: p95}
+  memory:    {tool: pumba, args: "stress --duration {hold} --stressors '--vm 1 --vm-bytes 80%'", target_alive: true, outcome: p95}
+  partial:   {tool: kubectl, args: "delete one of two replicas", target_alive: true, outcome: error_rate, environments: [kubernetes]}
+
+loads: {low: 10, medium: 25, high: 50}         # Locust users, spawn rate 10 per second
+
+resilience_conditions:               # Kubernetes only; L7 policies take effect on gRPC apps only
+  none:            {mesh: false}
+  mesh:            {mesh: istio}
+  retries:         {mesh: istio, retries: {attempts: 2, per_try_timeout_s: 1}}
+  timeouts:        {mesh: istio, timeout_s: 2}
+  circuit_breaker: {mesh: istio, outlier_detection: {consecutive_5xx: 5, interval_s: 5, base_ejection_s: 30},
+                    bulkhead: {max_pending_requests: 50, max_requests_per_connection: 10}}
+  autoscaling:     {mesh: false, hpa: {cpu_target_pct: 70, min_replicas: 1, max_replicas: 3}}
+
+timing_s: {warmup: 90, baseline: 60, hold: 45, recovery: 90, cooldown: 15, setup_overhead: 20}
+null_run_share: 0.10                 # A/A runs with no fault, for threshold calibration
+
+blocks:
+  A_core:
+    description: every service x every fault available in the environment, medium load, default mix
+    environment: compose
+    applications: [socialnetwork, hotelreservation, mediamicroservices]
+    faults: [kill, pause, delay, loss, bandwidth, cpu, memory]
+    load: medium
+    mix: default
+    repetitions: 2
+  A_core_k8s:
+    description: Online Boutique has no Compose deployment, so its core block runs on Kubernetes
+    environment: kubernetes
+    applications: [onlineboutique]
+    faults: [kill, pause, delay, loss, bandwidth, cpu, memory, partial]
+    resilience: none
+    load: medium
+    mix: default
+    repetitions: 2
+  B_resilience:
+    description: resilience mechanisms, five stratified services per gRPC application
+    environment: kubernetes
+    applications: [hotelreservation, onlineboutique]
+    services_per_app: 5
+    faults: [kill, delay, partial]
+    resilience: [none, mesh, retries, timeouts, circuit_breaker, autoscaling]
+    load: medium
+    mix: default
+    repetitions: 2
+  C_environment:
+    description: the same services under Compose and Kubernetes, for the environment contrast
+    environment: kubernetes
+    applications: [socialnetwork, mediamicroservices]
+    services_per_app: 5
+    faults: [kill, delay, cpu]
+    resilience: none
+    load: medium
+    mix: default
+    repetitions: 2
+  D_workload:
+    description: traffic intensity and request mix
+    environment: compose
+    applications: [socialnetwork, hotelreservation, mediamicroservices]
+    services_per_app: 4
+    faults: [delay, cpu]
+    variants: [{load: low, mix: default}, {load: high, mix: default}, {load: medium, mix: write_heavy}]
+    repetitions: 2

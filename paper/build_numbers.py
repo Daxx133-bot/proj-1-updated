@@ -890,6 +890,369 @@ def pilot_numbers():
             F_SVC, RCA)
 
 
+def v4_numbers():
+    """Ids for the revised study (2026-11-20): the Study 1 pilot analyses, the power analysis,
+    the Study 2 design budget and, once its data has been analysed, Study 3."""
+    import yaml as _yaml
+    P = "analysis/pilot_v4"
+    S_P = P + "/pilot_v4.py"
+    rd = lambda rel: pd.read_csv(os.path.join(REPO, rel))  # noqa: E731
+    mtag = {"end_to_end": "e2e", "inclusive": "incl", "decomposed": "dec"}
+    atag = {"socialnetwork": "sn", "hotelreservation": "hr", "all": "all"}
+
+    s = rd(P + "/p1_localisation_summary.csv")
+    for _, r in s.iterrows():
+        k = "p1_%s_%s" % ("lat" if r.fault_type == "latency" else "kill", atag[r.app])
+        what = "%s faults, %s, Study 1 pilot" % (r.fault_type, r.app)
+        add(k + "_runs", "Runs: " + what, int(r.runs), P + "/p1_localisation_summary.csv", S_P, "runs")
+        for m, t in mtag.items():
+            add(f"{k}_{t}_top1", f"Top-1 localisation credit, {m}: " + what, r[f"{m}_top1"],
+                P + "/p1_localisation_summary.csv", S_P, "", "%.3f")
+            add(f"{k}_{t}_top3", f"Top-3 localisation credit, {m}: " + what, r[f"{m}_top3"],
+                P + "/p1_localisation_summary.csv", S_P, "", "%.3f")
+            add(f"{k}_{t}_lo", f"Cluster-bootstrap 95% lower bound, top-1, {m}: " + what,
+                r[f"{m}_top1_lo"], P + "/p1_localisation_summary.csv", S_P, "", "%.3f")
+            add(f"{k}_{t}_hi", f"Cluster-bootstrap 95% upper bound, top-1, {m}: " + what,
+                r[f"{m}_top1_hi"], P + "/p1_localisation_summary.csv", S_P, "", "%.3f")
+            add(f"{k}_{t}_rank", f"Mean rank of the injected service, {m}: " + what,
+                r[f"{m}_mean_rank"], P + "/p1_localisation_summary.csv", S_P, "", "%.2f")
+        for o in ("end_to_end", "inclusive"):
+            t = mtag[o]
+            add(f"{k}_diff_{t}", f"Mean paired top-1 difference, decomposed minus {o}: " + what,
+                r[f"diff_vs_{o}"], P + "/p1_localisation_summary.csv", S_P, "", "%.3f")
+            add(f"{k}_diff_{t}_lo", f"Its 95% lower bound: " + what, r[f"diff_vs_{o}_lo"],
+                P + "/p1_localisation_summary.csv", S_P, "", "%.3f")
+            add(f"{k}_diff_{t}_hi", f"Its 95% upper bound: " + what, r[f"diff_vs_{o}_hi"],
+                P + "/p1_localisation_summary.csv", S_P, "", "%.3f")
+        add(k + "_edge_out_ms", "Median increase in edge time on calls leaving the injected "
+            "service: " + what, r.edge_out_increase_ms_median, P + "/p1_localisation_summary.csv",
+            S_P, "ms", "%.0f")
+        add(k + "_edge_in_ms", "Median increase in edge time on calls into the injected "
+            "service: " + what, r.edge_in_increase_ms_median, P + "/p1_localisation_summary.csv",
+            S_P, "ms", "%.0f")
+        add(k + "_self_ms", "Median increase in the injected service's self time: " + what,
+            r.self_increase_ms_median, P + "/p1_localisation_summary.csv", S_P, "ms", "%.3f")
+        add(k + "_candidates", "Mean number of candidate services: " + what, r.mean_candidates,
+            P + "/p1_localisation_summary.csv", S_P, "services", "%.1f")
+
+    n2 = rd(P + "/p2_null_false_positive.csv")
+    for _, r in n2.iterrows():
+        k = "p2_%s_%s" % (atag[r.app], "own" if r.scope == "own" else "e2e")
+        add(k + "_pairs", "A/A service comparisons, %s, %s scope" % (r.app, r.scope),
+            int(r.pairs), P + "/p2_null_false_positive.csv", S_P, "pairs")
+        add(k + "_fpr_pct", "False-positive rate of the Study 1 rule under A/A, %s, %s scope"
+            % (r.app, r.scope), 100 * r.false_positive_rate, P + "/p2_null_false_positive.csv",
+            S_P, "%", "%.2f")
+        add(k + "_ratio_q99", "99th percentile of the A/A p95 ratio, %s, %s scope"
+            % (r.app, r.scope), r.ratio_q99, P + "/p2_null_false_positive.csv", S_P, "", "%.2f")
+
+    st = rd(P + "/p3_baseline_stationarity.csv")
+    add("p3_runs", "Baseline windows checked for stationarity", len(st),
+        P + "/p3_baseline_stationarity.csv", S_P, "runs")
+    add("p3_trend_runs", "Baseline windows with a latency trend (Kendall p below 0.01)",
+        int((st.kendall_p < 0.01).sum()), P + "/p3_baseline_stationarity.csv", S_P, "runs")
+    for app, t in (("hotelreservation", "hr"), ("socialnetwork", "sn")):
+        g = st[st.app == app]
+        add(f"p3_{t}_first_half_mean", f"Mean traces in the first half of a baseline, {app}",
+            g.count_first_half.mean(), P + "/p3_baseline_stationarity.csv", S_P, "traces", "%.0f")
+        add(f"p3_{t}_second_half_mean", f"Mean traces in the second half of a baseline, {app}",
+            g.count_second_half.mean(), P + "/p3_baseline_stationarity.csv", S_P, "traces", "%.0f")
+        add(f"p3_{t}_p95_ratio_median", f"Median first-to-second-half p95 ratio, {app}",
+            g.p95_ratio_first_to_second.median(), P + "/p3_baseline_stationarity.csv", S_P, "",
+            "%.2f")
+        add(f"p3_{t}_trend_runs", f"Baselines with a latency trend, {app}",
+            int((g.kendall_p < 0.01).sum()), P + "/p3_baseline_stationarity.csv", S_P, "runs")
+
+    g4 = rd(P + "/p4_threshold_sensitivity.csv")
+    for (fac, flo, err), lab in (((1.5, 0.5, 0.02), "lenient"), ((2.0, 1.0, 0.05), "study1"),
+                                 ((3.0, 5.0, 0.10), "strict")):
+        sel = g4[(g4.factor == fac) & (g4.floor_ms == flo) & (g4.err == err)]
+        for _, r in sel.iterrows():
+            add(f"p4_{lab}_{'lat' if r.fault_type == 'latency' else 'kill'}_{r.relation}_pct",
+                f"Share of {r.relation} pairs flagged, {r.fault_type}, factor {fac}, floor "
+                f"{flo} ms, error {err}", 100 * r.share, P + "/p4_threshold_sensitivity.csv",
+                S_P, "%", "%.1f")
+    for lab, (fac, flo, err) in (("lenient", (1.5, 0.5, 0.02)), ("strict", (3.0, 5.0, 0.10))):
+        add(f"p4_{lab}_factor", f"Relative factor of the {lab} grid point", fac,
+            P + "/p4_threshold_sensitivity.csv", S_P, "x", "%.1f")
+        add(f"p4_{lab}_floor_ms", f"Absolute floor of the {lab} grid point", flo,
+            P + "/p4_threshold_sensitivity.csv", S_P, "ms", "%g")
+
+    ge = rd(P + "/graph_edges.csv")
+    add("graph_edges_absent", "Frozen-graph edges absent from every campaign window",
+        int((~ge.in_campaign_traffic).sum()), P + "/graph_edges.csv", P + "/graph_edges.py", "edges")
+    add("graph_edges_total", "Frozen-graph edges between application services",
+        len(ge), P + "/graph_edges.csv", P + "/graph_edges.py", "edges")
+    p5 = rd(P + "/p5_graph_sensitivity.csv")
+    add("p5_sn_jaccard", "Jaccard index of campaign-window edges against the frozen Social "
+        "Network graph, every variant", p5[p5.app == "socialnetwork"].jaccard_vs_canonical.max(),
+        P + "/p5_graph_sensitivity.csv", S_P, "", "%.3f")
+    add("p5_hr_jaccard", "Jaccard index, Hotel Reservation, every variant",
+        p5[p5.app == "hotelreservation"].jaccard_vs_canonical.min(),
+        P + "/p5_graph_sensitivity.csv", S_P, "", "%.3f")
+
+    pr = rd(P + "/p6_proportions.csv")
+    for _, r in pr.iterrows():
+        k = "p6_%s_%s" % (r.fault_type if r.fault_type != "latency" else "lat", r.relation)
+        add(k + "_pct", f"Share of {r.relation} pairs degraded, {r.fault_type} faults",
+            100 * r.proportion, P + "/p6_proportions.csv", S_P, "%", "%.1f")
+        add(k + "_lo_pct", "Its cluster-bootstrap 95% lower bound", 100 * r.ci_lo,
+            P + "/p6_proportions.csv", S_P, "%", "%.1f")
+        add(k + "_hi_pct", "Its cluster-bootstrap 95% upper bound", 100 * r.ci_hi,
+            P + "/p6_proportions.csv", S_P, "%", "%.1f")
+
+    add("jaeger_query_limit", "Trace limit of each Jaeger query the Study 1 runner made", 500,
+        "analysis/final/sn_server_only_replay.py", "analysis/final/sn_server_only_replay.py",
+        "traces")
+
+    S_W = "analysis/v4/power_analysis.py"
+    sp = rd("analysis/v4/power_spearman.csv")
+    add("power_rho_ref", "Reference service-level correlation in the power table", 0.5,
+        "analysis/v4/power_spearman.csv", S_W, "", "%.1f")
+    for n, rho, tag in ((18, 0.5, "n18_rho50"), (39, 0.5, "n39_rho50"), (39, 0.4, "n39_rho40")):
+        add(f"power_{tag}", f"Power to detect Spearman rho {rho} with {n} services",
+            float(sp[(sp.services == n) & (sp.rho == rho)].power.iloc[0]),
+            "analysis/v4/power_spearman.csv", S_W, "", "%.2f")
+    lo = rd("analysis/v4/power_loo_sign_test.csv")
+    add("power_s2_runs_assumed", "Target-alive runs assumed in the Study 2 attribution power "
+        "simulation (conservative: about half of the planned runs)", 410, S_W, S_W, "runs")
+    add("power_loo_cells", "Held-out cells in the Study 2 ranking test", 28,
+        "analysis/v4/power_loo_sign_test.csv", S_W, "cells")
+    for pi in (0.70, 0.75):
+        add(f"power_loo_pi{int(pi * 100)}", f"Power of the ranking sign test over 28 cells when a "
+            f"share {pi} of cells favour the challenger",
+            float(lo[(lo.cells == 28) & (abs(lo.pi - pi) < 1e-9)].power.iloc[0]),
+            "analysis/v4/power_loo_sign_test.csv", S_W, "", "%.2f")
+        add(f"power_loo_share{int(pi * 100)}", "That share", pi,
+            "analysis/v4/power_loo_sign_test.csv", S_W, "", "%.2f")
+    add("power_target_pct", "Power target of the minimum-detectable-difference analysis", 80,
+        "analysis/v4/power_mdd.csv", S_W, "%")
+    md = rd("analysis/v4/power_mdd.csv")
+    for study, t in (("Study 3", "s3"), ("Study 2", "s2")):
+        g = md[md.analysis.str.startswith(study)]
+        add(f"power_{t}_mdd_min", f"Smallest minimum detectable top-1 difference at 80% power, {study}",
+            g.minimum_detectable_difference_80.min(), "analysis/v4/power_mdd.csv", S_W, "", "%.2f")
+        add(f"power_{t}_mdd_max", f"Largest minimum detectable top-1 difference at 80% power, {study}",
+            g.minimum_detectable_difference_80.max(), "analysis/v4/power_mdd.csv", S_W, "", "%.2f")
+
+    D = "design/study2.yaml"
+    S_M = "tools/v4/make_manifest.py"
+    d = _yaml.safe_load(open(os.path.join(REPO, D), encoding="utf-8"))
+    # keep_default_na=False: the block of no-fault runs is called "null", which pandas would
+    # otherwise read as a missing value.
+    b = pd.read_csv(os.path.join(REPO, "design/study2_budget.csv"),
+                    keep_default_na=False).set_index("block")
+    m = rd("design/study2_manifest.csv")
+    add("design_apps", "Study 2 applications", len(d["applications"]), D, S_M, "applications")
+    add("design_services", "Study 2 non-gateway application services",
+        sum(len(a["services"]) for a in d["applications"].values()), D, S_M, "services")
+    add("design_faults", "Study 2 fault types", len(d["faults"]), D, S_M, "faults")
+    add("design_conditions", "Study 2 resilience conditions", len(d["resilience_conditions"]),
+        D, S_M, "conditions")
+    add("design_loads", "Study 2 traffic intensities", len(d["loads"]), D, S_M, "levels")
+    for k, v in d["timing_s"].items():
+        add(f"design_{k}_s", f"Study 2 {k} time per run", v, D, S_M, "s")
+    add("design_runs", "Study 2 runs in the manifest", int(b.loc["total", "runs"]),
+        "design/study2_budget.csv", S_M, "runs")
+    add("design_hours", "Study 2 machine time", float(b.loc["total", "hours"]),
+        "design/study2_budget.csv", S_M, "h", "%.0f")
+    add("design_null_runs", "Study 2 null (A/A) runs", int(b.loc["null", "runs"]),
+        "design/study2_budget.csv", S_M, "runs")
+    alive = [f for f, v in d["faults"].items() if v["target_alive"]]
+    add("design_alive_runs", "Study 2 runs whose faulted service stays alive",
+        int(m.fault.isin(alive).sum()), "design/study2_manifest.csv", S_M, "runs")
+    add("design_seed", "Study 2 design seed", d["seed"], D, S_M)
+    for name, row in b.iterrows():
+        if name != "total":
+            add(f"design_block_{name.lower()}_runs", f"Study 2 runs in block {name}",
+                int(row.runs), "design/study2_budget.csv", S_M, "runs")
+
+    S3 = "analysis/study3/study3_rcaeval.py"
+    mt3 = {"end_to_end": "e2e", "inclusive": "incl", "decomposed": "dec", "microrank": "mr",
+           "tracerca": "tr"}
+    # Main analysis (prefix s3) and the two registered sensitivity analyses (s3q50, s3w120).
+    for tag, pre, what in (("", "s3", "Study 3"), ("_q50", "s3q50", "Study 3 sensitivity p50"),
+                           ("_w120", "s3w120", "Study 3 sensitivity 120 s window"),
+                           ("_dedup", "s3dd", "Study 3 without the duplicated case (note S3-N3)")):
+        F_T, F_S = f"analysis/study3/study3_tests{tag}.csv", f"analysis/study3/study3_summary{tag}.csv"
+        if not os.path.exists(os.path.join(REPO, F_T)):
+            continue
+        F_CV = f"analysis/study3/study3_cases{tag}.csv"
+        if tag and os.path.exists(os.path.join(REPO, F_CV)):
+            cv = pd.read_csv(os.path.join(REPO, F_CV), keep_default_na=False, na_values=[""])
+            add(f"{pre}_excluded", f"{what}: cases excluded", int((cv.excluded.fillna("") != "").sum()),
+                F_CV, S3, "cases")
+        for _, r in rd(F_T).iterrows():
+            k = (f"{pre}_h3a" if r.test.startswith("H3a") else f"{pre}_h3b" if r.test.startswith("H3b")
+                 else f"{pre}_vs_" + r.test.split(" vs ")[1].split(" ")[0])
+            for col, unit, fmt in (("cases", "cases", None), ("favour", "cases", None),
+                                   ("against", "cases", None), ("mean_difference", "", "%.3f"),
+                                   ("ci_lo", "", "%.3f"), ("ci_hi", "", "%.3f"),
+                                   ("p_raw", "", "%.4g")):
+                v = r[col]
+                add(f"{k}_{col}", f"{what} {r.test}: {col}", int(v) if fmt is None else float(v),
+                    F_T, S3, unit, fmt)
+            confirm = "p_holm" in r and r.p_holm == r.p_holm
+            if confirm:
+                add(f"{k}_p_holm", f"{what} {r.test}: Holm-adjusted p", float(r.p_holm),
+                    F_T, S3, "", "%.4g")
+                add(f"{k}_significant", f"{what} {r.test}: significant after Holm",
+                    bool(r.significant), F_T, S3)
+            p = float(r.p_holm) if confirm else float(r.p_raw)
+            if p > 0:
+                add(f"{k}_p_exp", f"{what} {r.test}: smallest integer e with p < 10^e "
+                    f"({'Holm-adjusted' if confirm else 'unadjusted'} p)",
+                    int(np.ceil(np.log10(p))), F_T, S3)
+        for _, r in rd(F_S).iterrows():
+            k = "%s_%s_%s" % (pre, {"all": "all", "RE2-OB": "ob", "RE2-TT": "tt"}[r.system], r.fault)
+            add(k + "_cases", f"{what} cases, {r.system}, {r.fault}", int(r.cases), F_S, S3, "cases")
+            add(k + "_uniform", f"{what} uniform-random top-1, {r.system}, {r.fault}",
+                r.uniform_top1, F_S, S3, "", "%.3f")
+            for meth, t in mt3.items():
+                if f"{meth}_top1" not in r or r[f"{meth}_top1"] != r[f"{meth}_top1"]:
+                    continue
+                add(f"{k}_{t}_top1", f"{what} top-1, {meth}, {r.system}, {r.fault}",
+                    r[f"{meth}_top1"], F_S, S3, "", "%.3f")
+                add(f"{k}_{t}_top3", f"{what} top-3, {meth}, {r.system}, {r.fault}",
+                    r[f"{meth}_top3"], F_S, S3, "", "%.3f")
+                if f"{meth}_top1_lo" in r and r[f"{meth}_top1_lo"] == r[f"{meth}_top1_lo"]:
+                    add(f"{k}_{t}_lo", f"Its 95% lower bound ({what})", r[f"{meth}_top1_lo"],
+                        F_S, S3, "", "%.3f")
+                    add(f"{k}_{t}_hi", f"Its 95% upper bound ({what})", r[f"{meth}_top1_hi"],
+                        F_S, S3, "", "%.3f")
+    fc = rd(P + "/failure_catalogue.csv")
+    add("failures_n", "Failures in the Study 1 failure catalogue", len(fc),
+        P + "/failure_catalogue.csv", "paper/build_numbers.py", "failures")
+    src3 = open(os.path.join(REPO, S3), encoding="utf-8").read()
+    m3 = re.search(r"SEED, BOOT, ALPHA, MIN_TRACES = (\d+), (\d+), ([\d.]+), (\d+)", src3)
+    add("s3_boot", "Study 3 bootstrap resamples (registered script constant)", int(m3.group(2)),
+        S3, S3, "resamples")
+    add("s3_min_traces", "Study 3 minimum traces per window for a case to be analysed "
+        "(registered script constant)", int(m3.group(4)), S3, S3, "traces")
+    add("s3_w120_s", "Study 3 sensitivity: length of the shortened anomalous window "
+        "(registered script constant)", int(re.search(r"inject \+ (\d+) \* per_s", src3).group(1)),
+        S3, S3, "s")
+    F_C = "analysis/study3/study3_cases.csv"
+    if os.path.exists(os.path.join(REPO, F_C)):
+        cs = pd.read_csv(os.path.join(REPO, F_C), keep_default_na=False, na_values=[""])
+        cs["excluded"] = cs.excluded.fillna("")
+        add("s3_cases_found", "Study 3 cases found", len(cs), F_C, S3, "cases")
+        add("s3_cases_excluded", "Study 3 cases excluded", int((cs.excluded != "").sum()),
+            F_C, S3, "cases")
+        ok = cs[cs.excluded == ""]
+        numeric = ok[ok.rep.astype(str).str.fullmatch(r"\d+")]
+        add("s3_reps", "Study 3 repetitions per (system, service, fault) cell, numbered "
+            "directories, most common count", int(numeric.groupby(["system", "service", "fault"])
+                                                  .size().mode().iloc[0]), F_C, S3, "repetitions")
+        for sysn, t in (("RE2-OB", "ob"), ("RE2-TT", "tt")):
+            g = ok[ok.system == sysn]
+            add(f"s3_{t}_cases_n", f"Study 3 analysed cases, {sysn}", len(g), F_C, S3, "cases")
+            add(f"s3_{t}_cand_min", f"Study 3 fewest candidate services in a case, {sysn}",
+                int(g.candidates.min()), F_C, S3, "services")
+            add(f"s3_{t}_cand_max", f"Study 3 most candidate services in a case, {sysn}",
+                int(g.candidates.max()), F_C, S3, "services")
+            add(f"s3_{t}_rc_services", f"Study 3 distinct root-cause services, {sysn}",
+                int(g.service.nunique()), F_C, S3, "services")
+            add(f"s3_{t}_prior", f"Study 3 top-1 of guessing among the root-cause services, {sysn}",
+                1.0 / g.service.nunique(), F_C, S3, "", "%.2f")
+            add(f"s3_{t}_faults_n", f"Study 3 fault types, {sysn}", int(g.fault.nunique()),
+                F_C, S3, "fault types")
+            add(f"s3_{t}_normal_min", f"Study 3 fewest normal-window traces in a case, {sysn}",
+                int(g.normal_traces.min()), F_C, S3, "traces")
+            d = g[g.fault == "delay"].edge_increase_median_ms
+            add(f"s3_{t}_delay_edge_med", f"Study 3 median over delay cases of the median p95 "
+                f"edge-time increase on the true service's edges, {sysn}", float(d.median()),
+                F_C, S3, "ms", "%.0f")
+            add(f"s3_{t}_delay_edge_min", f"Study 3 smallest such increase, {sysn}", float(d.min()),
+                F_C, S3, "ms", "%.0f")
+            add(f"s3_{t}_delay_edge_max", f"Study 3 largest such increase, {sysn}", float(d.max()),
+                F_C, S3, "ms", "%.0f")
+            add(f"s3_{t}_delay_edge_none", f"Study 3 delay cases with no edge of the true service "
+                f"in both windows, {sysn}", int(d.isna().sum()), F_C, S3, "cases")
+        for m, t in mt3.items():
+            if f"{m}_rank" in ok:
+                add(f"s3_all_{t}_rank", f"Study 3 mean rank of the true service, {m}",
+                    float(ok[f"{m}_rank"].mean()), F_C, S3, "", "%.2f")
+        for b, t in (("microrank", "mr"), ("tracerca", "tr")):
+            err = ok[f"{b}_error"].fillna("")
+            add(f"s3_{t}_failed", f"Study 3 cases on which {b} raised an error", int((err != "").sum()),
+                F_C, S3, "cases")
+            add(f"s3_{t}_failed_keyerror", f"Study 3 {b} errors that are a KeyError on an "
+                f"operation name", int(err.str.startswith("KeyError").sum()), F_C, S3, "cases")
+            add(f"s3_{t}_failed_tt", f"Study 3 {b} errors on Train Ticket cases",
+                int(((err != "") & (ok.system == "RE2-TT")).sum()), F_C, S3, "cases")
+        both = ok.microrank_error.fillna("").eq("") & ok.tracerca_error.fillna("").eq("")
+        add("s3_baselines_ran", "Study 3 cases on which both published baselines ran",
+            int(both.sum()), F_C, S3, "cases")
+        add("s3_dec_hit", "Study 3 cases with full top-1 credit for the decomposed method",
+            int((ok.decomposed_top1 == 1).sum()), F_C, S3, "cases")
+        add("s3_dec_miss", "Study 3 cases with zero top-1 credit for the decomposed method",
+            int((ok.decomposed_top1 == 0).sum()), F_C, S3, "cases")
+        add("s3_dec_rank2", "Study 3 cases in which the decomposed method ranked the true service "
+            "second", int((ok.decomposed_rank == 2).sum()), F_C, S3, "cases")
+        cur = ok[(ok.system == "RE2-OB") & (ok.service == "currencyservice")]
+        add("s3_cur_cases", "Study 3 Online Boutique currencyservice cases", len(cur), F_C, S3, "cases")
+        add("s3_cur_rank2", "Of those, cases in which the decomposed method ranked it second",
+            int((cur.decomposed_rank == 2).sum()), F_C, S3, "cases")
+        miss = ok[ok.decomposed_top1 < 1]
+        add("s3_dec_miss_cur", "Study 3 cases with less than full decomposed credit that are "
+            "Online Boutique currencyservice cases",
+            int(((miss.system == "RE2-OB") & (miss.service == "currencyservice")).sum()),
+            F_C, S3, "cases")
+        add("s3_dec_notfull", "Study 3 cases with less than full decomposed top-1 credit", len(miss),
+            F_C, S3, "cases")
+        lose = ok[ok.decomposed_top1 < ok.end_to_end_top1]
+        add("s3_h3a_against_cur", "Study 3 cases favouring end-to-end over decomposed that are "
+            "Online Boutique currencyservice cases",
+            int(((lose.system == "RE2-OB") & (lose.service == "currencyservice")).sum()),
+            F_C, S3, "cases")
+
+    F_D, S_D = "analysis/study3/diag_orphans_cases.csv", "analysis/study3/diagnose_orphans.py"
+    if os.path.exists(os.path.join(REPO, F_D)):
+        dg = rd(F_D)
+        for sysn, t in (("RE2-OB", "ob"), ("RE2-TT", "tt")):
+            g = dg[dg.system == sysn]
+            add(f"s3d_{t}_cases_pl", f"Post-hoc: {sysn} cases containing at least one parentless "
+                "call", int((g.parentless_calls > 0).sum()), F_D, S_D, "cases")
+            add(f"s3d_{t}_truth_pl", f"Post-hoc: {sysn} cases in which some call into the true "
+                "service came from a parentless span", int(g.truth_called_via_parentless.sum()),
+                F_D, S_D, "cases")
+            for flag, ft in ((True, "pl"), (False, "nopl")):
+                h = g[g.truth_called_via_parentless == flag]
+                if len(h):
+                    add(f"s3d_{t}_dec_{ft}", f"Post-hoc: decomposed top-1, {sysn}, true service "
+                        f"{'' if flag else 'never '}called via a parentless span",
+                        float(h.decomposed_top1.mean()), F_D, S_D, "", "%.3f")
+        miss = dg[dg.decomposed_top1 < 1]
+        add("s3d_misses", "Post-hoc: cases with less than full decomposed top-1 credit", len(miss),
+            F_D, S_D, "cases")
+        add("s3d_misses_pl", "Post-hoc: of those, cases in which some call into the true service "
+            "came from a parentless span", int(miss.truth_called_via_parentless.sum()), F_D, S_D,
+            "cases")
+        F_P = "analysis/study3/diag_orphans_pairs.csv"
+        pr = rd(F_P)
+        top = pr[pr.system == "RE2-OB"].sort_values("parentless_calls", ascending=False)
+        add("s3d_ob_pairs", "Post-hoc: caller-callee pairs with parentless calls, Online Boutique",
+            len(top), F_P, S_D, "pairs")
+        cc = pr[(pr.system == "RE2-OB") & (pr.caller == "checkoutservice") &
+                (pr.callee == "currencyservice")].parentless_calls.sum()
+        add("s3d_ob_checkout_currency_share", "Post-hoc: share of Online Boutique parentless calls "
+            "that are checkoutservice calling currencyservice",
+            100.0 * cc / top.parentless_calls.sum(), F_P, S_D, "%", "%.0f")
+        F_E = "analysis/study3/diag_orphans_example.csv"
+        ex = rd(F_E)
+        sel = lambda q, i: ex[(ex.quantity == q) & (ex.item == i)].iloc[0]  # noqa: E731
+        for q, i, t in (("self_p95_ms", "checkoutservice", "checkout_self"),
+                        ("self_p95_ms", "currencyservice", "currency_self"),
+                        ("edge_p95_ms", "frontendservice->currencyservice", "fe_cur_edge")):
+            r = sel(q, i)
+            fmt = "%.2f" if r.normal < 1 else "%.0f"
+            add(f"s3d_ex_{t}_n", f"Post-hoc example (currencyservice cpu 1): {q} {i}, normal",
+                float(r.normal), F_E, S_D, "ms", fmt)
+            add(f"s3d_ex_{t}_a", f"Post-hoc example (currencyservice cpu 1): {q} {i}, anomalous",
+                float(r.anomalous), F_E, S_D, "ms", fmt)
+
+
 def main():
     conf = pd.read_csv(os.path.join(FINAL, "confirmatory_family_kill.csv"))
     repl = pd.read_csv(os.path.join(FINAL, "replication_family_latency.csv"))
@@ -1316,6 +1679,7 @@ def main():
     testbed_numbers()
     weight_sensitivity_numbers()
     pilot_numbers()
+    v4_numbers()
 
     df = pd.DataFrame(ROWS)
     dupes = df[df.claim_id.duplicated(keep=False)]

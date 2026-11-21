@@ -3,8 +3,8 @@ paper/CLAIMS_LEDGER.md,"hand-written, validated by paper/check_ledger.py",32806
 paper/INDEX.csv,paper/build_all.py,14270
 paper/build_all.py,source,5413
 paper/build_docx.py,source,27318
-paper/build_latex.py,source,23493
-paper/build_numbers.py,source,79516
+paper/build_latex.py,source,25617
+paper/build_numbers.py,source,104224
 paper/build_paper_docx.py,source,31887
 paper/build_review_pdf.py,source,38123
 paper/check_docx_numbers.py,source,13510
@@ -35,6 +35,8 @@ paper/emit_macros.py,source,3649
 paper/figures/fig_attribution_replay.pdf,paper/make_figures.py,15937
 paper/figures/fig_attribution_replay.png,paper/make_figures.py,167900
 paper/figures/fig_attribution_replay_data.csv,paper/make_figures.py,553
+paper/figures/fig_decomposition.pdf,paper/make_figures.py,11842
+paper/figures/fig_decomposition.png,paper/make_figures.py,84251
 paper/figures/fig_deployment.pdf,paper/make_figures.py,41634
 paper/figures/fig_deployment.png,paper/make_figures.py,229289
 paper/figures/fig_deployment_data.csv,paper/make_figures.py,215
@@ -50,6 +52,9 @@ paper/figures/fig_graph_sn_data.csv,paper/make_figures.py,767
 paper/figures/fig_leave_one_out.pdf,paper/make_figures.py,17132
 paper/figures/fig_leave_one_out.png,paper/make_figures.py,271283
 paper/figures/fig_leave_one_out_data.csv,paper/make_figures.py,502
+paper/figures/fig_pilot_localisation.pdf,paper/make_figures.py,42753
+paper/figures/fig_pilot_localisation.png,paper/make_figures.py,252981
+paper/figures/fig_pilot_localisation_data.csv,paper/make_figures.py,1853
 paper/figures/fig_pipeline.pdf,paper/make_figures.py,45167
 paper/figures/fig_pipeline.png,paper/make_figures.py,359252
 paper/figures/fig_pipeline_data.csv,paper/make_figures.py,1050
@@ -62,26 +67,33 @@ paper/figures/fig_q3_artifact_data.csv,paper/make_figures.py,2897
 paper/figures/fig_rank_inversion.pdf,paper/make_figures.py,25555
 paper/figures/fig_rank_inversion.png,paper/make_figures.py,500216
 paper/figures/fig_rank_inversion_data.csv,paper/make_figures.py,470
+paper/figures/fig_study3.pdf,paper/make_figures.py,40849
+paper/figures/fig_study3.png,paper/make_figures.py,218457
+paper/figures/fig_study3_data.csv,paper/make_figures.py,3697
 paper/figures/fig_weight_sensitivity.pdf,paper/make_figures.py,26014
 paper/figures/fig_weight_sensitivity.png,paper/make_figures.py,451820
-paper/figures/figures_index.csv,paper/make_figures.py,3468
+paper/figures/figures_index.csv,paper/make_figures.py,4375
 paper/latex/generated/figures/fig_attribution_replay.pdf,paper/build_latex.py,15937
+paper/latex/generated/figures/fig_decomposition.pdf,paper/build_latex.py,11842
 paper/latex/generated/figures/fig_deployment.pdf,paper/build_latex.py,41634
 paper/latex/generated/figures/fig_gateway_outcomes.pdf,paper/build_latex.py,20001
 paper/latex/generated/figures/fig_graph_hr.pdf,paper/build_latex.py,11038
 paper/latex/generated/figures/fig_graph_sn.pdf,paper/build_latex.py,12898
 paper/latex/generated/figures/fig_leave_one_out.pdf,paper/build_latex.py,17132
+paper/latex/generated/figures/fig_pilot_localisation.pdf,paper/build_latex.py,42753
 paper/latex/generated/figures/fig_pipeline.pdf,paper/build_latex.py,45167
 paper/latex/generated/figures/fig_primary_sn.pdf,paper/build_latex.py,20300
 paper/latex/generated/figures/fig_q3_artifact.pdf,paper/build_latex.py,19666
 paper/latex/generated/figures/fig_rank_inversion.pdf,paper/build_latex.py,25555
+paper/latex/generated/figures/fig_study3.pdf,paper/build_latex.py,40849
 paper/latex/generated/figures/fig_weight_sensitivity.pdf,paper/build_latex.py,26014
-paper/latex/generated/references.bib,paper/build_latex.py,12666
+paper/latex/generated/references.bib,paper/build_latex.py,16407
 paper/latex/generated/tables/tbl_ieee_attribution.tex,paper/build_latex.py,986
 paper/latex/generated/tables/tbl_ieee_commands.tex,paper/build_latex.py,1338
 paper/latex/generated/tables/tbl_ieee_containment.tex,paper/build_latex.py,673
 paper/latex/generated/tables/tbl_ieee_deviations.tex,paper/build_latex.py,1896
 paper/latex/generated/tables/tbl_ieee_direction.tex,paper/build_latex.py,908
+paper/latex/generated/tables/tbl_ieee_failures.tex,paper/build_latex.py,4398
 paper/latex/generated/tables/tbl_ieee_families.tex,paper/build_latex.py,897
 paper/latex/generated/tables/tbl_ieee_gateway.tex,paper/build_latex.py,2058
 paper/latex/generated/tables/tbl_ieee_h2.tex,paper/build_latex.py,1052
@@ -89,32 +101,40 @@ paper/latex/generated/tables/tbl_ieee_power.tex,paper/build_latex.py,1127
 paper/latex/generated/tables/tbl_ieee_predictors_hr.tex,paper/build_latex.py,1617
 paper/latex/generated/tables/tbl_ieee_predictors_sn.tex,paper/build_latex.py,2147
 paper/latex/generated/tables/tbl_ieee_primary.tex,paper/build_latex.py,1144
+paper/latex/generated/tables/tbl_ieee_s2_apps.tex,paper/build_latex.py,820
+paper/latex/generated/tables/tbl_ieee_s2_blocks.tex,paper/build_latex.py,950
+paper/latex/generated/tables/tbl_ieee_s2_faults.tex,paper/build_latex.py,1660
+paper/latex/generated/tables/tbl_ieee_s2_hypotheses.tex,paper/build_latex.py,1560
+paper/latex/generated/tables/tbl_ieee_s3.tex,paper/build_latex.py,1507
+paper/latex/generated/tables/tbl_ieee_s3_sens.tex,paper/build_latex.py,1131
+paper/latex/generated/tables/tbl_ieee_s3_tests.tex,paper/build_latex.py,877
 paper/latex/generated/tables/tbl_ieee_testbed.tex,paper/build_latex.py,1854
 paper/latex/generated/tables/tbl_ieee_trec.tex,paper/build_latex.py,2621
 paper/latex/generated/tables/tbl_ieee_weights.tex,paper/build_latex.py,1614
-paper/latex/generated/values.tex,paper/build_latex.py,84168
-paper/latex/latex_checks.txt,paper/build_latex.py,556
-paper/latex/main.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",5863
-paper/latex/manuscript_ieee.pdf,paper/build_latex.py,478756
-paper/latex/overleaf_upload.zip,paper/build_latex.py,233826
-paper/latex/sections/conclusion.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",2087
-paper/latex/sections/discussion.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",7748
-paper/latex/sections/introduction.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",6162
-paper/latex/sections/methodology.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",26368
-paper/latex/sections/problem.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",5537
-paper/latex/sections/related_work.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",6628
-paper/latex/sections/results.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",22263
-paper/latex/sections/threats.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",6512
+paper/latex/generated/values.tex,paper/build_latex.py,200284
+paper/latex/latex_checks.txt,paper/build_latex.py,555
+paper/latex/main.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",5943
+paper/latex/manuscript_ieee.pdf,paper/build_latex.py,379604
+paper/latex/overleaf_upload.zip,paper/build_latex.py,298479
+paper/latex/sections/attribution.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",4804
+paper/latex/sections/conclusion.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",1413
+paper/latex/sections/discussion.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",5722
+paper/latex/sections/introduction.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",4133
+paper/latex/sections/related_work.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",4482
+paper/latex/sections/study1.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",6693
+paper/latex/sections/study2.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",8788
+paper/latex/sections/study3.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",11303
+paper/latex/sections/threats.tex,"hand-written; numbers as \val{claim_id}, checked by paper/build_latex.py",3060
 paper/make_checklist.py,source,9996
-paper/make_figures.py,source,35940
-paper/make_tables.py,source,49087
+paper/make_figures.py,source,43263
+paper/make_tables.py,source,56917
 paper/manuscript.docx,paper/build_docx.py,62877
 paper/manuscript.pdf,"exported from manuscript.docx by Microsoft Word, for reading only; not part of the submission",281148
 paper/number_audit.txt,paper/check_docx_numbers.py,2139
-paper/numbers.csv,paper/build_numbers.py,208299
-paper/numbers.json,paper/emit_macros.py,334756
-paper/numbers.tex,paper/emit_macros.py,166482
-paper/references.csv,keys and DOIs hand-entered; bibliographic fields from Crossref via paper/check_references.py or paper/verify_candidates.py; only VERIFIED rows are rendered,10500
+paper/numbers.csv,paper/build_numbers.py,465239
+paper/numbers.json,paper/emit_macros.py,763461
+paper/numbers.tex,paper/emit_macros.py,382493
+paper/references.csv,keys and DOIs hand-entered; bibliographic fields from Crossref via paper/check_references.py or paper/verify_candidates.py; only VERIFIED rows are rendered,15783
 paper/review/Manuscript_review_copy.docx,paper/build_review_pdf.py (run separately; needs Microsoft Word),1911957
 paper/review/Manuscript_review_copy.pdf,paper/build_review_pdf.py (run separately; needs Microsoft Word),996626
 paper/review/review_checks.txt,paper/build_review_pdf.py (run separately; needs Microsoft Word),2017
@@ -143,7 +163,7 @@ paper/submission/cover_letter.docx,paper/build_docx.py,37813
 paper/submission/cover_page.docx,paper/build_docx.py,36978
 paper/submission/figure_legends.docx,paper/build_docx.py,37136
 paper/submission/manuscript.docx,paper/build_docx.py,62877
-paper/tables/tables_index.csv,paper/make_tables.py,7636
+paper/tables/tables_index.csv,paper/make_tables.py,9167
 paper/tables/tbl_commands.csv,paper/make_tables.py,980
 paper/tables/tbl_commands.md,paper/make_tables.py,1047
 paper/tables/tbl_deviations.csv,paper/make_tables.py,22817
@@ -164,6 +184,8 @@ paper/tables/tbl_ieee_deviations.csv,paper/make_tables.py,1437
 paper/tables/tbl_ieee_deviations.md,paper/make_tables.py,1640
 paper/tables/tbl_ieee_direction.csv,paper/make_tables.py,347
 paper/tables/tbl_ieee_direction.md,paper/make_tables.py,538
+paper/tables/tbl_ieee_failures.csv,paper/make_tables.py,3889
+paper/tables/tbl_ieee_failures.md,paper/make_tables.py,4074
 paper/tables/tbl_ieee_families.csv,paper/make_tables.py,402
 paper/tables/tbl_ieee_families.md,paper/make_tables.py,503
 paper/tables/tbl_ieee_gateway.csv,paper/make_tables.py,908
@@ -178,6 +200,20 @@ paper/tables/tbl_ieee_predictors_sn.csv,paper/make_tables.py,1167
 paper/tables/tbl_ieee_predictors_sn.md,paper/make_tables.py,1640
 paper/tables/tbl_ieee_primary.csv,paper/make_tables.py,618
 paper/tables/tbl_ieee_primary.md,paper/make_tables.py,791
+paper/tables/tbl_ieee_s2_apps.csv,paper/make_tables.py,437
+paper/tables/tbl_ieee_s2_apps.md,paper/make_tables.py,520
+paper/tables/tbl_ieee_s2_blocks.csv,paper/make_tables.py,570
+paper/tables/tbl_ieee_s2_blocks.md,paper/make_tables.py,659
+paper/tables/tbl_ieee_s2_faults.csv,paper/make_tables.py,1008
+paper/tables/tbl_ieee_s2_faults.md,paper/make_tables.py,1129
+paper/tables/tbl_ieee_s2_hypotheses.csv,paper/make_tables.py,1154
+paper/tables/tbl_ieee_s2_hypotheses.md,paper/make_tables.py,1273
+paper/tables/tbl_ieee_s3.csv,paper/make_tables.py,872
+paper/tables/tbl_ieee_s3.md,paper/make_tables.py,1231
+paper/tables/tbl_ieee_s3_sens.csv,paper/make_tables.py,580
+paper/tables/tbl_ieee_s3_sens.md,paper/make_tables.py,701
+paper/tables/tbl_ieee_s3_tests.csv,paper/make_tables.py,359
+paper/tables/tbl_ieee_s3_tests.md,paper/make_tables.py,484
 paper/tables/tbl_ieee_testbed.csv,paper/make_tables.py,1433
 paper/tables/tbl_ieee_testbed.md,paper/make_tables.py,1582
 paper/tables/tbl_ieee_trec.csv,paper/make_tables.py,1216

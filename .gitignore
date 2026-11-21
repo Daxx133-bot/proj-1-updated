@@ -110,3 +110,9 @@ nohup.out
 
 # LaTeX intermediate files (paper/build_latex.py compiles into paper/latex/build/)
 paper/latex/build/
+
+# External benchmark data (RCAEval, about 4 GB); checksums are committed, the data is not
+data/external/*
+!data/external/rcaeval/
+data/external/rcaeval/*
+!data/external/rcaeval/CHECKSUMS.txt

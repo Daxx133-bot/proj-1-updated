@@ -678,6 +678,135 @@ def fig_gateway_outcomes(svc):
          "analysis/final/service_level_data.csv + exploratory_family.csv", RCA)
 
 
+# Methods in a fixed order and colour, with hatching so they stay apart in grey print.
+METHOD_STYLE = (("end_to_end", "end-to-end", "#7a7a7a", ""),
+                ("inclusive", "inclusive own span", "#d4882b", "..."),
+                ("decomposed", "decomposed (self + edge)", "#2c6fbb", "///"))
+
+
+def fig_decomposition():
+    """Schematic of one request: where self time and edge time sit. Not measured data."""
+    from matplotlib.patches import Rectangle
+    fig, ax = plt.subplots(figsize=(7.0, 2.6))
+    rows = [("gateway", 0.0, 10.0), ("service x", 1.6, 7.2), ("service y", 3.6, 3.0)]
+    for i, (name, a, w) in enumerate(rows):
+        y = 2 - i
+        ax.add_patch(Rectangle((a, y + 0.15), w, 0.5, fc="#dfe9f5", ec="#333333", lw=0.8))
+        ax.text(-0.25, y + 0.4, name, ha="right", va="center", fontsize=9)
+    # client spans (the calls) drawn as thin bars inside the caller's row
+    for y, a, w in ((2, 1.0, 8.4), (1, 3.0, 4.2)):
+        ax.add_patch(Rectangle((a, y + 0.05), w, 0.12, fc="#555555", ec="none"))
+    # self time of x (x's span minus its call to y) and edge time (call minus callee span)
+    ax.add_patch(Rectangle((1.6, 1 + 0.15), 1.4, 0.5, fc="#2c6fbb", ec="none", alpha=0.85))
+    ax.add_patch(Rectangle((7.2, 1 + 0.15), 1.6, 0.5, fc="#2c6fbb", ec="none", alpha=0.85))
+    ax.add_patch(Rectangle((3.0, 1 + 0.05), 0.6, 0.12, fc="#c0392b", ec="none"))
+    ax.add_patch(Rectangle((6.6, 1 + 0.05), 0.6, 0.12, fc="#c0392b", ec="none"))
+    ax.annotate("self time of x", (2.3, 1.2), (1.4, 0.3), ha="center", fontsize=8.5,
+                arrowprops=dict(arrowstyle="-", lw=0.6))
+    ax.annotate("edge time x→y\n(network and queueing)", (6.9, 1.1), (8.6, 0.25),
+                ha="center", fontsize=8.5, arrowprops=dict(arrowstyle="-", lw=0.6))
+    ax.text(5.0, -0.55, "client span (call) = edge time + callee's server span;   "
+            "server span = self time + calls", ha="center", fontsize=8.5)
+    ax.set_xlim(-2.2, 10.6)
+    ax.set_ylim(-0.8, 3.1)
+    ax.axis("off")
+    save(fig, "fig_decomposition",
+         "Schematic of one request across three services: the server span of x splits into "
+         "its self time and its call to y, and the call splits into edge time and y's server span",
+         "", "measurement/attribution.py", "paper/make_figures.py")
+
+
+def fig_pilot_localisation():
+    """Pilot (Study 1 latency runs): top-1 credit by method, and delay magnitude recovered."""
+    P = os.path.join(REPO, "analysis", "pilot_v4")
+    s = pd.read_csv(os.path.join(P, "p1_localisation_summary.csv"))
+    r = pd.read_csv(os.path.join(P, "p1_localisation_runs.csv"))
+    s = s[s.fault_type == "latency"]
+    r = r[r.fault_type == "latency"].copy()
+    injected = float(numbers()["fault_latency_delay_ms"])
+    s.to_csv(os.path.join(OUT, "fig_pilot_localisation_data.csv"), index=False)
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw={"width_ratios": [1.2, 1]})
+    apps = [("socialnetwork", "Social\nNetwork"), ("hotelreservation", "Hotel\nReservation"),
+            ("all", "both")]
+    x = np.arange(len(apps))
+    for j, (m, label, color, hatch) in enumerate(METHOD_STYLE):
+        g = s.set_index("app").loc[[a for a, _ in apps]]
+        val, lo, hi = g[f"{m}_top1"], g[f"{m}_top1_lo"], g[f"{m}_top1_hi"]
+        a1.bar(x + (j - 1) * 0.26, val, width=0.24, color=color, hatch=hatch, edgecolor="black",
+               linewidth=0.5, label=label,
+               yerr=[val - lo, hi - val], error_kw=dict(lw=0.8, capsize=2))
+    a1.set_xticks(x)
+    a1.set_xticklabels([n for _, n in apps], fontsize=8.5)
+    a1.set_ylim(0, 1.08)
+    a1.set_ylabel("top-1 localisation credit", fontsize=9)
+    a1.set_title("(a) injected service ranked first", fontsize=9.5)
+    a1.grid(axis="y", alpha=0.25, lw=0.6)
+    a1.set_axisbelow(True)
+
+    vals = []
+    for j, (app, name) in enumerate(apps[:2]):
+        g = r[r.app == app]
+        v = np.concatenate([g.edge_out_increase_ms.dropna(), g.edge_in_increase_ms.dropna()])
+        vals.append(v)
+        jit = np.linspace(-0.18, 0.18, len(v))
+        a2.scatter(np.full(len(v), j) + jit, v, s=10, color="#2c6fbb", alpha=0.7, lw=0)
+    a2.axhline(injected, color="#c0392b", lw=1.2, ls="--", label="injected delay")
+    a2.set_xticks([0, 1])
+    a2.set_xticklabels([n for _, n in apps[:2]], fontsize=8.5)
+    a2.set_xlim(-0.6, 1.6)
+    a2.set_ylabel("edge-time increase on the\ninjected service's calls (ms)", fontsize=9)
+    a2.set_title("(b) delay magnitude recovered", fontsize=9.5)
+    a2.legend(fontsize=7.5, frameon=False, loc="lower center")
+    a2.grid(axis="y", alpha=0.25, lw=0.6)
+    a2.set_axisbelow(True)
+    h, l = a1.get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=3, fontsize=7.5,
+               frameon=False)
+    fig.tight_layout()
+    save(fig, "fig_pilot_localisation",
+         "Pilot on Study 1 latency runs: top-1 localisation credit of the three attribution "
+         "methods with cluster-bootstrap intervals, and the median edge-time increase on the "
+         "injected service's calls in each run against the injected delay",
+         "paper/figures/fig_pilot_localisation_data.csv",
+         "analysis/pilot_v4/p1_localisation_runs.csv", "analysis/pilot_v4/pilot_v4.py")
+
+
+def fig_study3():
+    """Study 3: top-1 credit by fault type and method, per system."""
+    sm = pd.read_csv(os.path.join(REPO, "analysis", "study3", "study3_summary.csv"))
+    sm.to_csv(os.path.join(OUT, "fig_study3_data.csv"), index=False)
+    systems = [("RE2-OB", "Online Boutique"), ("RE2-TT", "Train Ticket")]
+    faults = sorted(f for f in sm.fault.unique() if f != "all")
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=True)
+    for ax, (sysid, name) in zip(axes, systems):
+        g = sm[(sm.system == sysid)].set_index("fault")
+        cols = faults + ["all"]
+        x = np.arange(len(cols))
+        for j, (m, label, color, hatch) in enumerate(METHOD_STYLE):
+            v = [g.loc[f, f"{m}_top1"] if f in g.index else np.nan for f in cols]
+            ax.bar(x + (j - 1) * 0.26, v, width=0.24, color=color, hatch=hatch,
+                   edgecolor="black", linewidth=0.5, label=label)
+        u = [g.loc[f, "uniform_top1"] if f in g.index else np.nan for f in cols]
+        ax.scatter(x, u, marker="_", s=180, color="black", zorder=4, label="uniform random")
+        ax.set_xticks(x)
+        ax.set_xticklabels(cols, fontsize=8, rotation=30)
+        ax.set_title(name, fontsize=9.5)
+        ax.set_ylim(0, 1.05)
+        ax.grid(axis="y", alpha=0.25, lw=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("top-1 localisation credit", fontsize=9)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=4, fontsize=7.5,
+               frameon=False)
+    fig.tight_layout()
+    save(fig, "fig_study3",
+         "Study 3 on RCAEval RE2: top-1 localisation credit of the three attribution methods by "
+         "fault type and system, with the uniform-random reference",
+         "paper/figures/fig_study3_data.csv", "analysis/study3/study3_summary.csv",
+         "analysis/study3/study3_rcaeval.py")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     svc = pd.read_csv(os.path.join(FINAL, "service_level_data.csv"))
@@ -695,6 +824,10 @@ def main():
     fig_weight_sensitivity()
     fig_attribution_replay()
     fig_gateway_outcomes(svc)
+    fig_decomposition()
+    fig_pilot_localisation()
+    if os.path.exists(os.path.join(REPO, "analysis", "study3", "study3_summary.csv")):
+        fig_study3()
 
     pd.DataFrame(INDEX).to_csv(os.path.join(OUT, "figures_index.csv"), index=False)
     print("wrote %d figures and figures_index.csv" % len(INDEX))

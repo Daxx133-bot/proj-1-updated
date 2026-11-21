@@ -1,0 +1,44 @@
+# OpenTelemetry Collector for Study 2 (preregistration_v4/study2_campaign.md §3).
+# One collector receives every application's spans, whatever its tracing client, and writes
+# all of them to newline-delimited JSON with no query limit. Study 1 read its windows through
+# Jaeger's query API, which returns at most 500 traces per query; that path is not used.
+# Image pinned by digest at lock: otel/opentelemetry-collector-contrib@sha256:<pinned>
+
+receivers:
+  jaeger:                        # DeathStarBench clients (Social Network, Media, Hotel Reservation)
+    protocols:
+      thrift_compact: {endpoint: 0.0.0.0:6831}
+      thrift_http: {endpoint: 0.0.0.0:14268}
+      grpc: {endpoint: 0.0.0.0:14250}
+  otlp:                          # Online Boutique (OpenTelemetry)
+    protocols:
+      grpc: {endpoint: 0.0.0.0:4317}
+      http: {endpoint: 0.0.0.0:4318}
+
+processors:
+  batch: {timeout: 1s, send_batch_size: 2048}
+  memory_limiter: {check_interval: 1s, limit_mib: 1024, spike_limit_mib: 256}
+
+exporters:
+  file/spans:                    # the measurement record; rotated per run by the runner
+    path: /data/spans/current.jsonl
+    format: json
+    flush_interval: 1s
+  otlp/jaeger:                   # for viewing only
+    endpoint: jaeger:4317
+    tls: {insecure: true}
+
+extensions:
+  health_check: {endpoint: 0.0.0.0:13133}
+
+service:
+  extensions: [health_check]
+  telemetry:
+    metrics:                     # read after every run: otelcol_processor_dropped_spans,
+      level: detailed            # otelcol_exporter_send_failed_spans
+      address: 0.0.0.0:8888
+  pipelines:
+    traces:
+      receivers: [jaeger, otlp]
+      processors: [memory_limiter, batch]
+      exporters: [file/spans, otlp/jaeger]

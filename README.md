@@ -10,6 +10,26 @@ analysis plan, including the hypotheses, the primary predictor and outcome, the 
 statistic and the multiple-comparisons correction, was written and locked before any
 campaign data was collected.
 
+## Revision of 2026-11-20: three studies
+
+After a further review, the work is refocused on one methodological question: does decomposing
+trace time into a service's exclusive self time and the edge time of each call locate an injected
+fault, and recover its size, better than the attributions used before?
+
+| Study | Role | Where | State |
+|---|---|---|---|
+| 1 | the 180-run campaign below, reported as the pilot the method was developed on and as a failure study of its fourteen failures | `analysis/pilot_v4/`, `analysis/pilot_v4/failure_catalogue.csv` | done |
+| 2 | new confirmatory campaign: 4 applications, 39 services, Docker Compose and Kubernetes, 8 fault types, 6 resilience conditions, 1,246 runs | `preregistration_v4/study2_campaign.md`, `design/study2.yaml`, `design/study2_budget.csv` | registered as a draft; to be locked before the first run |
+| 3 | external replication on RCAEval RE2 (Online Boutique, Train Ticket), registered ahead of any download (commit `0dd33c4` of the authors' working repository, of which this is a mirror) | `preregistration_v4/study3_rcaeval.md`, `analysis/study3/` | run; both confirmatory tests held (`analysis/study3/study3.md`) |
+
+The attribution is implemented once, in `measurement/attribution.py`. `python repro.py all`
+regenerates every output that needs no Docker; `python repro.py study3-data` fetches and verifies
+the RCAEval files (about 4 GB, 30 GB unpacked; checksums in `data/external/rcaeval/CHECKSUMS.txt`).
+Deviations and registration notes are in `preregistration_v4/DEVIATIONS.md`. The response to the
+review, point by point, is `_audit/REVIEW_RESPONSE_2026-11-20.md`.
+
+The sections below describe Study 1 as originally reported.
+
 ## Outcome
 
 **The preregistered confirmatory test was null after correction.** The primary test

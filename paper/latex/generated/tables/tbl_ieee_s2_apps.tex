@@ -1,0 +1,18 @@
+\begin{table*}[!t]
+\centering
+\caption{Study 2 applications; services counts exclude the gateway}
+\label{tab:tbl_ieee_s2_apps}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabular}{p{2.8cm}p{3.6cm}lrp{3.2cm}p{3.4cm}}
+\toprule
+\textbf{Application} & \textbf{Source} & \textbf{Protocol} & \textbf{Services} & \textbf{Environments} & \textbf{Request mixes} \\
+\midrule
+Social Network & DeathStarBench 6ecb097 & thrift & 11 & compose, kubernetes & default, write\_heavy \\
+Hotel Reservation & DeathStarBench 6ecb097 & grpc & 7 & compose, kubernetes & default, write\_heavy \\
+Media Microservices & DeathStarBench 6ecb097 & thrift & 12 & compose, kubernetes & default, write\_heavy \\
+Online Boutique & microservices-demo v0.10.7 & grpc & 9 & kubernetes & default, write\_heavy \\
+\bottomrule
+\end{tabular}
+\end{table*}

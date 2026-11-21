@@ -86,6 +86,19 @@ TABLE_LAYOUT = {
     "tbl_ieee_weights": dict(wide=True, size="scriptsize", spec="lll" + "r" * 9, wrap=11),
     "tbl_ieee_deviations": dict(wide=True, size="footnotesize",
                                 spec=r"rlp{6.4cm}rp{6.6cm}", wrap=10),
+    "tbl_ieee_failures": dict(wide=True, size="scriptsize",
+                              spec=r"lp{3.6cm}p{3.4cm}p{3.6cm}p{4.6cm}"),
+    "tbl_ieee_s2_apps": dict(wide=True, size="footnotesize",
+                             spec=r"p{2.8cm}p{3.6cm}lrp{3.2cm}p{3.4cm}", wrap=10),
+    "tbl_ieee_s2_faults": dict(wide=True, size="footnotesize",
+                               spec=r"lp{5.4cm}lp{2.0cm}p{5.6cm}", wrap=8, mono={"Injection"}),
+    "tbl_ieee_s2_hypotheses": dict(wide=True, size="footnotesize",
+                                   spec=r"llp{7.6cm}p{1.6cm}p{4.6cm}"),
+    "tbl_ieee_s2_blocks": dict(wide=False, size="scriptsize", spec=r"p{1.5cm}p{4.3cm}rr", wrap=8),
+    "tbl_ieee_s3": dict(wide=True, size="footnotesize", spec="llrrrrrrr", wrap=10),
+    "tbl_ieee_s3_tests": dict(wide=True, size="footnotesize", spec=r"p{4.6cm}rrrrlrr", wrap=10),
+    "tbl_ieee_s3_sens": dict(wide=True, size="footnotesize",
+                             spec=r"p{3.6cm}rrrp{2.6cm}rp{2.6cm}r", wrap=10),
 }
 # Notes printed under single tables.
 TABLE_NOTES = {
@@ -116,8 +129,19 @@ PRONOUN = re.compile(r"\b(we|We|WE|our|Our|ours|us|Us|he|He|she|She|his|His|her|
 ALLOWED_DIGITS = [
     (r"\bp9[59]\b", "percentile names p95 and p99"),
     (r"\b95\\%", "the conventional 95% confidence level"),
-    (r"\bH1b?\b|\bH2\b", "hypothesis labels"),
+    (r"\bH[1-4][a-c]?\b", "hypothesis labels (H1, H2, H3a, H4 and so on)"),
+    (r"\bRE2(?:-OB|-TT)?\b", "RCAEval dataset names RE2, RE2-OB and RE2-TT"),
+    (r"\b[Tt]op-[13]\b", "names of the top-1 and top-3 credit measures"),
+    (r"\bS3-N[1-4]\b", "Study 3 registration note labels"),
+    (r"10\^\{", "the base of a power of ten in a p-value bound"),
+    (r"\\texttt\{[^}]*[/_.][^}]*\}", "file paths and identifiers in typewriter font"),
     (r"\bRQ[1-3]\b", "research question labels"),
+    (r"\bM[1-3]\b", "attribution method labels M1 to M3"),
+    (r"\bF(?:1[0-4]|[1-9])\b", "failure labels F1 to F14 of the failure catalogue"),
+    (r"\bE[1-5]\b", "exploratory analysis labels E1 to E5 of the registration"),
+    (r"\bP[1-6]\b", "pilot analysis labels P1 to P6"),
+    (r"\bStud(?:y|ies)~?\s*[1-3](?:(?:,\s*|\s+and\s+|--)[1-3])*\b", "study labels"),
+    (r"\bp50\b", "percentile name p50"),
     (r"\bS[1-3]\b", "supplementary file names S1 to S3"),
     (r"\bWSL2\b", "product name"),
     (r"\bCC BY \d\.\d\b", "licence name and version"),
@@ -239,6 +263,8 @@ def bib_type(r):
     v = r["venue"]
     if "Technical Report" in v:
         return "techreport", "institution"
+    if v.startswith("Zenodo"):
+        return "misc", "howpublished"
     if re.search(r"Proceedings|Conference|Symposium|NOMS|Lecture Notes|Software Engineering "
                  r"\(Springer\)", v):
         return "inproceedings", "booktitle"
@@ -422,7 +448,10 @@ def overlap(text):
 def main():
     numbers = read_csv(NUMBERS)
     values = {r["claim_id"]: r["value"] for r in numbers}
-    refs = [r for r in read_csv(REFS) if r["status"].strip() == "VERIFIED"]
+    # A VERIFIED reference the current manuscript no longer cites keeps its row and status and is
+    # marked in_manuscript = no, so the citation check still demands that every listed one is used.
+    refs = [r for r in read_csv(REFS) if r["status"].strip() == "VERIFIED"
+            and r.get("in_manuscript", "yes").strip() != "no"]
     captions = {r["table"]: r["shows"] for r in read_csv(os.path.join(TABLES,
                                                                         "tables_index.csv"))}
     texts = source_text()

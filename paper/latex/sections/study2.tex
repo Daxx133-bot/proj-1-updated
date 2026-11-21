@@ -1,0 +1,128 @@
+\section{Study 2: Preregistered Multi-Application Campaign}
+\label{sec:study2}
+
+Study 2 is the confirmatory test of the attribution method on a testbed built to answer the
+failures of Study 1. Its plan, code and analysis scripts are registered before its first run
+(\texttt{preregistration\_v4/study2\_campaign.md}), and its results are not part of this
+version of the manuscript. This section gives its methodology and testbed.
+
+\subsection{Applications and Environments}
+
+Table~\ref{tab:tbl_ieee_s2_apps} lists the \val{design_apps} applications, with
+\val{design_services} non-gateway services in total, against eighteen in Study 1. They cover two
+implementation styles: C++ services communicating over Thrift (DeathStarBench Social Network and
+Media Microservices) and Go and polyglot services communicating over gRPC (DeathStarBench Hotel
+Reservation \cite{gan2019} and Google's Online Boutique). Each runs in two deployment
+environments where its upstream project supports them: Docker Compose, and Kubernetes on a
+three-node kind cluster.
+
+\input{generated/tables/tbl_ieee_s2_apps}
+
+Every environment runs on one physical host, the laptop of Table~\ref{tab:tbl_ieee_testbed}, so
+the Kubernetes nodes are containers on that host and no packet crosses a physical network. A
+replication of the core block on three cloud machines is specified in the registration and runs
+only if those resources are granted.
+
+\subsection{Instrumentation and Capture}
+
+All services send spans to one OpenTelemetry collector with every request sampled. The collector
+writes each span to a file, with no query between the services and the record, which removes the
+truncation of F8, and forwards a copy to Jaeger for viewing. Online Boutique's OpenTelemetry
+tracing is switched on and the DeathStarBench Jaeger clients are received by the collector's
+Jaeger receiver, so spans from both client libraries are classified by the single role rule of
+Section~\ref{sec:method}. Service time is measured on entry spans only. A run that loses spans in
+the collector, as counted by its own drop counters, is invalid. Spans whose parent is absent are
+counted in every run, per pair of services, and reported with the results; this record was added
+to the draft after Study 3 (Section~\ref{sec:s3-posthoc}) and enters no test.
+
+The client side is recorded independently of tracing. The load generator, Locust, logs every
+request with its start time, latency and outcome, and these records give the user-visible
+outcomes and the stationarity check. They depend on neither the traces nor the dependency graph.
+
+\subsection{Faults, Resilience Mechanisms and Workloads}
+
+Table~\ref{tab:tbl_ieee_s2_faults} lists the \val{design_faults} fault models: process kill,
+pause, network delay, packet loss, bandwidth limitation, CPU stress, memory pressure, and, on
+Kubernetes, a partial failure that removes one of two replicas. On Docker Compose the faults are
+injected with Pumba, whose images are pinned by digest. Pumba cannot reach the containers that
+kind's nodes run under containerd, so on Kubernetes the same faults, with the same parameters, are
+injected with Chaos Mesh at a pinned version. The injector therefore changes with the environment,
+and the environment contrast includes that change. Network faults are verified directly: the
+runner reads the queueing discipline inside the target's network namespace before injection,
+during the fault and after removal, and a run whose rule is missing, wrong or left behind is
+invalid. Study 1 inferred removal from the injecting process exiting, which failed once (F5).
+
+\input{generated/tables/tbl_ieee_s2_faults}
+
+On Kubernetes, five resilience conditions are compared with a deployment that has none
+(\val{design_conditions} conditions in all): an Istio service mesh alone; the mesh with retries; with
+timeouts; with outlier-detection circuit breaking and connection-pool limits acting as bulkheads;
+and horizontal pod autoscaling without the mesh. The mesh's request-level policies act on HTTP and gRPC traffic and see Thrift traffic
+only as TCP, so the retry, timeout and circuit-breaking conditions run on the gRPC
+applications. Kubernetes also restarts a killed container on its own, which Docker Compose does
+not, and that difference is part of the environment contrast. Workloads vary in traffic
+intensity (\val{design_loads} levels of concurrent users) and in request mix (a read-heavy and a
+write-heavy mix per application), with every random choice seeded.
+
+\subsection{Run Protocol}
+
+Each run discards a \val{design_warmup_s}~s warm-up. The last part of the warm-up must then pass a
+stationarity gate on the client request log: its two halves must agree in p95 latency and in
+request rate within a registered factor, and latency must show no trend against time by Kendall's
+test. A failing warm-up is extended a bounded number of times, after which the run is invalid. A
+\val{design_baseline_s}~s baseline follows, then the fault for \val{design_hold_s}~s,
+\val{design_recovery_s}~s of recovery and a \val{design_cooldown_s}~s cooldown. Runs are ordered at
+random within each environment, application and condition, with the design seed.
+
+Each application, environment and request mix gets its own dependency graph, rebuilt from the
+baselines of its no-fault runs and frozen before any fault run of that cell is analysed, so the
+graph comes from the traffic it describes (F9).
+
+\subsection{Outcomes and Thresholds}
+
+Localisation credit, from Section~\ref{sec:method}, is the outcome of the principal question. The
+user-visible outcome is the change between baseline and fault in the client error rate, for faults
+that make requests fail, or in client p95 latency, for faults that slow them, paired with each
+fault as in Table~\ref{tab:tbl_ieee_s2_faults}. The same quantities computed from the gateway's
+root spans are secondary, with one definition in both windows (F12). Degradation of a service is
+judged on its self time and on the edge time of its calls, against thresholds set from the
+distribution of the same changes between consecutive no-fault baselines; nothing is tuned on fault
+runs (F3). \val{design_null_runs} of the \val{design_runs} runs carry no fault and serve this
+calibration.
+
+\subsection{Hypotheses and Analysis}
+
+Table~\ref{tab:tbl_ieee_s2_hypotheses} gives the registered hypotheses. H1a and H1b test the
+attribution method on the \val{design_alive_runs} runs whose faulted service stays alive, by exact
+sign tests on paired per-run credit differences, and H1c tests that the delay magnitude is
+recovered within a registered equivalence margin. H2 asks whether callees degrade less often than
+callers. H4 asks whether a traffic-weighted predictor ranks services by user-visible impact better
+than the hybrid criticality metric of Study 1, evaluated by leaving one application out at a time.
+Its comparators are graph centralities, caller and callee counts, a gradient-boosted ranker trained
+on the other applications and a random ranking.
+
+\input{generated/tables/tbl_ieee_s2_hypotheses}
+
+Runs are nested in services and services in applications, and pairs are nested in runs. Effect
+sizes therefore carry cluster-bootstrap intervals that resample whole services, and the attribution and direction hypotheses are
+also fitted as generalised estimating equations \cite{liang1986} clustered by service, with a
+Bayesian mixed logistic model as a sensitivity analysis. A ranking is recommended only if one
+predictor beats the hybrid metric and the best graph baseline in every held-out application, for
+most fault types, with a pooled interval that excludes zero. The exploratory analyses form a closed
+list of five, covering moderators, threshold sensitivity, graph-construction sensitivity, kill and
+pause localisation, and every predictor's held-out correlation. Nothing outside that list is
+reported as a finding.
+
+\subsection{Power and Budget}
+
+The power analysis \cite{arnold2011} was fixed before any Study 2 data. For H1, computed
+conservatively for \val{power_s2_runs_assumed} runs, about half of those planned, the minimum
+difference in top-1 credit detectable at \val{power_target_pct}\% power is between
+\val{power_s2_mdd_min} and \val{power_s2_mdd_max}, depending on the baseline method's accuracy. For H4, with
+\val{power_loo_cells} held-out cells, power is \val{power_loo_pi75} if a share of
+\val{power_loo_share75} of cells favour the challenger. With \val{design_services} services, a
+service-level correlation of \val{power_rho_ref} is detected with power \val{power_n39_rho50},
+against \val{power_n18_rho50} for the eighteen services of Study 1. Table~\ref{tab:tbl_ieee_s2_blocks}
+gives the budget: \val{design_runs} runs, about \val{design_hours} hours of machine time.
+
+\input{generated/tables/tbl_ieee_s2_blocks}

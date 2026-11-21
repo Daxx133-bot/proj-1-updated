@@ -492,3 +492,17 @@ observed ties gives p = 0.0952, so no outcome could reach nominal significance. 
 0.0952 is the ceiling for an outcome without ties, and an outcome tied like the predictor reaches
 p = 0.0476 (`power_hr_tied_p`). The LaTeX manuscript, `paper/CLAIMS_LEDGER.md` 4.2 and the
 PeerJ drafts state it correctly.
+
+## Item 15 — IEEE manuscript of the methodological-pilot framing (Deviation 14), superseded
+
+**Date:** 2026-11-20
+**Moved from:** `paper/latex/main.tex` and `paper/latex/sections/*.tex` as they stood at commit `a3d8d2c`
+**Moved to:** `_quarantine/paper/latex_pilot_v2/`
+
+The guide's review of 2026-11-20 asked for the post hoc pilot framing to be replaced by a new
+preregistered confirmatory design. The manuscript is restructured around ground-truth validation
+of trace attribution, with Study 1 reported as a pilot and failure study, Study 2 registered and
+Study 3 an external replication. The pilot-framed text is kept here unchanged. `problem.tex`,
+`methodology.tex` and `results.tex` were moved with git (renamed `*_moved.tex`, history kept); the
+other files are copies of the versions the new text replaces in place. Nothing here is an input to
+anything.

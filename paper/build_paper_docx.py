@@ -430,7 +430,10 @@ def fit_columns(table, width_cm):
     for i in range(len(table.columns)):
         cells = [row.cells[i].text for row in table.rows]
         head = max((len(w) for w in cells[0].split()), default=1)
-        shares.append(max(head, min(max(len(c) for c in cells[1:]), 90)) + 2)
+        # A column whose entries cannot wrap (no spaces) gets extra room, so that an entry such
+        # as "<0.0001" is never broken across lines.
+        pad = 4 if not any(" " in c.strip() for c in cells[1:]) else 2
+        shares.append(max(head, min(max(len(c) for c in cells[1:]), 90)) + pad)
     widths = [int(twips * s / sum(shares)) for s in shares]
 
     tbl_pr = table._tbl.tblPr

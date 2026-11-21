@@ -1,0 +1,84 @@
+\section{Attributing Trace Time to Services and Calls}
+\label{sec:method}
+
+\subsection{Spans and Their Roles}
+
+A trace is a tree of spans \cite{sigelman2010}. Each span belongs to one service, has a start
+time and a duration, and except for the root has a parent. Instrumentations label spans
+differently: some tag them as server or client spans, Thrift-based applications encode the role
+in the operation name, and some carry no role at all. One rule assigns every span a role, in this
+order: a span-kind tag when present; otherwise an operation name ending in \texttt{\_server} or
+\texttt{\_client}; otherwise structure, under which a span whose parent is missing or belongs to
+another service is an \emph{entry} span, a span with a child in another service is an \emph{exit}
+span, and any other span is \emph{internal}. An entry span starts a service's handling of a
+request. An exit span is an outgoing call.
+
+\subsection{Self Time and Edge Time}
+
+Let $E$ be an entry span of service $s$ with duration $d(E)$. Its \emph{boundary} spans $B(E)$
+are reached from $E$ through spans of $s$ only: the exit spans of $s$, an entry span of another
+service hanging directly under a span of $s$, and a nested entry span of $s$. The exclusive
+\emph{self time} of $E$ is the part of $E$ not covered by any boundary span,
+\begin{equation}
+\begin{split}
+\mathrm{self}(E) = d(E) - \Bigl\lvert & \bigcup_{b \in B(E)} \bigl[t(b),\, t(b) + d(b)\bigr] \\
+&\cap \bigl[t(E),\, t(E) + d(E)\bigr] \Bigr\rvert ,
+\end{split}
+\end{equation}
+where $t(\cdot)$ is a start time. The union counts parallel calls once. An exit span with no
+traced child, such as a call to a database the tracer does not see, is a boundary span, so time
+spent waiting on dependencies is never charged as the service's own work.
+
+For an exit span $c$ of service $u$ whose child is the entry span $r$ of service $v$, the
+\emph{edge time} of the call is
+\begin{equation}
+\mathrm{edge}(c) = d(c) - d(r),
+\end{equation}
+the time the call spends outside the callee: on the network, in queues and in serialisation.
+Both quantities use durations measured by one service each, so clock offsets between services
+do not enter them (Fig.~\ref{fig:decomposition}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{generated/figures/fig_decomposition.pdf}
+\caption{Schematic of one request across three services. The server span of x splits into its
+self time and its call to y; the call splits into edge time and y's server span.}
+\label{fig:decomposition}
+\end{figure}
+
+\subsection{Locating a Fault}
+
+Given a window of traces before a fault and a window during it, each service is scored by how
+much more suspect the second window makes it, and the services are ranked by score. Three
+attributions are compared. All take the p95 of a per-request quantity in each window and score
+the increase, floored at zero:
+\begin{itemize}
+\item \emph{end-to-end} (M1): the root-span latency of the traces that touch the service, the
+attribution that charges every service on a path the latency of the whole request;
+\item \emph{inclusive own span} (M2): the duration of the service's own entry spans, which
+includes the time its calls take;
+\item \emph{decomposed} (M3): the increase in self time plus an edge term,
+\begin{equation}
+\mathrm{score}(s) = \Delta \mathrm{self}(s) + \frac{1}{\sqrt{\lvert I_s \rvert}}
+\sum_{e \in I_s} \Delta \mathrm{edge}(e),
+\end{equation}
+where $I_s$ is the set of call edges incident to $s$ that carry data in both windows.
+\end{itemize}
+
+The edge term follows from a least-squares argument. A network fault on a service's interface
+lengthens every call that crosses it by about the same amount. Fitting that pattern to the
+observed increases on the edges incident to $s$ explains a share proportional to the square of
+their sum divided by their number, and the edge term is its square root. A service touching every
+lengthened edge explains most. Using the mean increase alone would tie a delayed service with a
+leaf callee that has only the one lengthened edge, and using the sum alone would tie a delayed
+leaf with its caller. A CPU or memory fault in $s$ lengthens its own work, which the self-time
+term measures.
+
+Ties are common under end-to-end attribution, because services on one path share a score. A
+method is therefore credited with the expected hit under uniform random tie-breaking: the true
+service earns full top-$k$ credit when its whole tie group fits in the top $k$, partial credit
+when the group straddles position $k$, and none otherwise. A method that scores every service
+equally earns $k$ divided by the number of candidates, not full credit.
+
+All of this is implemented once, in \texttt{measurement/attribution.py}, with unit tests on
+hand-built traces, and is used unchanged by every study below.

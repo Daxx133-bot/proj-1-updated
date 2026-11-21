@@ -1,0 +1,150 @@
+\section{Study 3: Preregistered Replication on RCAEval}
+\label{sec:study3}
+
+Study 2 needs laboratory time that has not yet been granted. Study 3 tests the principal claim
+now, on data that other researchers collected: the RE2 traces of RCAEval, a public benchmark for
+root-cause analysis in microservices \cite{pham2024rcaeval}. The plan, the analysis script and the
+two vendored baselines were committed to the repository before the data were downloaded
+(\texttt{preregistration\_v4/study3\_rcaeval.md}). The analysis ran once, and its outputs were
+committed unedited before this section was written. The registration was written by the author who
+ran the analysis and was not reviewed by a third party beforehand; the notes it required are in
+\texttt{preregistration\_v4/DEVIATIONS.md}.
+
+\subsection{Data, Cases and Methods}
+
+RE2 provides traces for two systems, Online Boutique (RE2-OB) and Train Ticket (RE2-TT); its third
+system, Sock Shop, has no traces. In each system a fault was injected into one of
+\val{s3_ob_rc_services} root-cause services, with \val{s3_tt_faults_n} fault types (CPU, memory and
+disk stress, network delay, packet loss, and a socket fault), each repeated \val{s3_reps} times. The
+registered rule takes every case directory that holds a trace file, which gives
+\val{s3_cases_found} cases: \val{s3_ob_cases_n} for Online Boutique and \val{s3_tt_cases_n} for
+Train Ticket. One Online Boutique directory turned out to be a byte-identical copy of another
+(note S3-N3); it stays in the registered analysis, and removing it is reported below.
+The registered exclusion criteria (an unreadable trace file, a missing column, or fewer than
+\val{s3_min_traces} traces in either window) removed \val{s3_cases_excluded} cases. The ground truth of a case is
+the service named by its directory. A trace belongs to the normal window if its first span starts
+before the injection time recorded with the case, and to the anomalous window otherwise.
+
+These systems were deployed, instrumented and faulted by others, and every fault type except
+network delay is one that Study 1 never injected. Their spans carry neither a kind tag nor a role suffix, so every span role
+came from the structural part of the rule in Section~\ref{sec:method}, the least informed of its
+three steps. The candidates in a case are the services with at least one entry span in its normal
+window: \val{s3_ob_cand_min} in every Online Boutique case and between \val{s3_tt_cand_min} and
+\val{s3_tt_cand_max} in a Train Ticket case. The true service was a candidate in every case. A
+uniformly random choice among the candidates earns top-1 credit \val{s3_all_all_uniform} on
+average. A guess among the \val{s3_ob_rc_services} root-cause services, which the benchmark's design
+makes possible \cite{buljic2026}, earns \val{s3_ob_prior}.
+
+The three attributions M1 to M3 of Section~\ref{sec:method} came from the same module, with its
+hash recorded in the registration and its code unchanged since Study 1, and used p95 summaries.
+Two published trace-based methods, MicroRank \cite{yu2021microrank} and TraceRCA
+\cite{li2021tracerca}, were run from the implementations distributed with RCAEval, vendored
+without change. Both rank operations, and their rankings were mapped to services by the first
+appearance of each service. A baseline that failed on a case was left out of that comparison only.
+
+H3a states that M3 earns more top-1 credit than M1, and H3b that it earns more than M2. Each is a
+one-sided exact sign test on per-case credit differences, with cases of equal credit dropped, and
+the two form one family under Holm's correction. Effect sizes are mean paired differences with
+95\% cluster-bootstrap intervals (\val{s3_boot} resamples), whose clusters are the system, service
+and fault, so that the repetitions of a cell are resampled together. The registered secondary
+analyses are accuracy by system and fault type, two-sided sign tests of M3 against each published
+method without correction, and two sensitivity analyses, one with p50 in place of p95 and one with
+the anomalous window cut to its first \val{s3_w120_s}~s. The registration also stated in advance
+that memory and disk faults might leave no signature in the traces, and that the claim would count
+as failed if H3a or H3b missed significance or M3 fell below either published method.
+
+\subsection{Results}
+
+Both confirmatory hypotheses held (Table~\ref{tab:tbl_ieee_s3_tests}). M3 earned more top-1 credit
+than M1 in \val{s3_h3a_favour} cases and less in \val{s3_h3a_against} cases, a mean difference of
+\val{s3_h3a_mean_difference} (95\% CI \val{s3_h3a_ci_lo} to \val{s3_h3a_ci_hi}, Holm-adjusted
+$p < 10^{\val{s3_h3a_p_exp}}$). It earned more than M2 in \val{s3_h3b_favour} cases and less in
+\val{s3_h3b_against} cases, a mean difference of \val{s3_h3b_mean_difference} (\val{s3_h3b_ci_lo} to
+\val{s3_h3b_ci_hi}, $p < 10^{\val{s3_h3b_p_exp}}$). Over all cases M3 ranked the true service first
+with credit \val{s3_all_all_dec_top1} (\val{s3_all_all_dec_lo} to \val{s3_all_all_dec_hi}), against
+\val{s3_all_all_e2e_top1} for M1 and \val{s3_all_all_incl_top1} for M2, and its top-3 credit was
+\val{s3_all_all_dec_top3}. The mean rank of the true service was
+\val{s3_all_dec_rank} under M3, \val{s3_all_e2e_rank} under M1 and \val{s3_all_incl_rank} under
+M2. M3's credit was \val{s3_ob_all_dec_top1} on Online Boutique and \val{s3_tt_all_dec_top1} on
+Train Ticket, where the candidate set is several times larger (Table~\ref{tab:tbl_ieee_s3},
+Fig.~\ref{fig:study3}). Without the copied case, M3's credit is \val{s3dd_all_all_dec_top1} and the
+two mean differences are \val{s3dd_h3a_mean_difference} and \val{s3dd_h3b_mean_difference}.
+
+\input{generated/tables/tbl_ieee_s3_tests}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{generated/figures/fig_study3.pdf}
+\caption{Study 3 on RCAEval RE2: top-1 localisation credit of the three attributions by fault type
+and system. The black marks give the credit of a uniformly random choice among the candidates.}
+\label{fig:study3}
+\end{figure*}
+
+MicroRank and TraceRCA each raised an error on the same \val{s3_mr_failed} Train Ticket cases, in
+every one a lookup of an operation that appeared only after the fault, so the comparisons with them
+use the \val{s3_baselines_ran} cases on which both ran. On those cases MicroRank's top-1 credit was
+\val{s3_all_all_mr_top1} and TraceRCA's \val{s3_all_all_tr_top1}. M3 was ahead of MicroRank in
+\val{s3_vs_microrank_favour} cases and behind it in \val{s3_vs_microrank_against} cases, and ahead
+of TraceRCA in \val{s3_vs_tracerca_favour} cases and behind it in \val{s3_vs_tracerca_against}
+(Table~\ref{tab:tbl_ieee_s3_tests}). These
+figures describe the two implementations as run here, with RCAEval's default settings and the
+operation-to-service mapping above, and may understate what either method achieves when tuned for
+these systems. M3 itself has no setting to tune.
+
+\input{generated/tables/tbl_ieee_s3}
+
+The expectation registered for memory and disk faults was wrong. M3's top-1 credit on memory
+faults was \val{s3_ob_mem_dec_top1} for Online Boutique and \val{s3_tt_mem_dec_top1} for Train
+Ticket, and on disk faults \val{s3_ob_disk_dec_top1} and \val{s3_tt_disk_dec_top1}. In these systems
+the stress lengthened the faulted service's own spans, which is what self time measures. For delay
+faults, the median increase in p95 edge time on the true service's calls was
+\val{s3_ob_delay_edge_med}~ms for Online Boutique (between \val{s3_ob_delay_edge_min} and
+\val{s3_ob_delay_edge_max}~ms across cases) and \val{s3_tt_delay_edge_med}~ms for Train Ticket
+(between \val{s3_tt_delay_edge_min} and \val{s3_tt_delay_edge_max}~ms). In
+\val{s3_tt_delay_edge_none} Train Ticket delay cases no call of the true service appeared in both
+windows. The registration treated these increases as descriptive and compared them with no injected
+magnitude.
+
+Both registered sensitivity analyses kept H3a and H3b significant after correction
+(Table~\ref{tab:tbl_ieee_s3_sens}). With the anomalous window cut to its first
+\val{s3_w120_s}~s, \val{s3w120_excluded} case fell below the trace minimum and M3's credit was
+\val{s3w120_all_all_dec_top1} (\val{s3w120_all_all_dec_lo} to \val{s3w120_all_all_dec_hi}), close
+to the registered result. With p50 in place of p95 it fell to \val{s3q50_all_all_dec_top1}
+(\val{s3q50_all_all_dec_lo} to \val{s3q50_all_all_dec_hi}), against \val{s3q50_all_all_e2e_top1}
+for M1 and \val{s3q50_all_all_incl_top1} for M2. The loss was largest for Train Ticket under packet
+loss (\val{s3q50_tt_loss_dec_top1}) and disk stress (\val{s3q50_tt_disk_dec_top1}) and for Online
+Boutique under the socket fault (\val{s3q50_ob_socket_dec_top1}). One reading is that these faults
+slow a minority of requests, which moves the tail of a service's time more than its median. The
+accuracy of the method therefore depends on the summary statistic, and the registered choice, p95,
+was fixed before the data were seen.
+
+\input{generated/tables/tbl_ieee_s3_sens}
+
+\subsection{Where the Decomposition Failed (Post Hoc)}
+\label{sec:s3-posthoc}
+
+M3 earned less than full credit in \val{s3_dec_notfull} cases, and \val{s3_dec_miss_cur} of them
+were Online Boutique cases with currencyservice at fault: it ranked currencyservice second in
+\val{s3_cur_rank2} of that service's \val{s3_cur_cases} cases, and \val{s3_h3a_against_cur} of the
+\val{s3_h3a_against} cases that favoured M1 were among them. A diagnosis written after the
+registered results were committed, and reported here as exploratory
+(\texttt{analysis/study3/diagnose\_orphans.py}), traced the pattern to the traces. Call a span
+\emph{parentless} if its parent is absent from the trace, and a parentless span with a child in
+another service a \emph{parentless call}. The structural role rule treats a parentless call as an
+entry span of the caller, so the time it spends waiting for the callee is charged to the caller as
+self time. Parentless calls occurred in \val{s3d_ob_cases_pl} of the \val{s3_ob_cases_n} Online
+Boutique cases, and \val{s3d_ob_checkout_currency_share}\% of them were calls from checkoutservice
+to currencyservice.
+
+In the first CPU case of currencyservice, checkoutservice's p95 self time rose from
+\val{s3d_ex_checkout_self_n} to \val{s3d_ex_checkout_self_a}~ms while currencyservice's own server
+spans went from \val{s3d_ex_currency_self_n} to \val{s3d_ex_currency_self_a}~ms. The delay of the
+CPU-starved service appeared outside its server spans, which suggests that requests waited before
+those spans opened. It showed on the frontend's calls to it, whose p95 edge time rose from \val{s3d_ex_fe_cur_edge_n} to
+\val{s3d_ex_fe_cur_edge_a}~ms, and, through the parentless calls, in checkoutservice's self time,
+which ranked checkoutservice first. Across all cases, M3's credit was \val{s3d_ob_dec_pl} on Online
+Boutique when some call into the true service came from a parentless span and
+\val{s3d_ob_dec_nopl} when none did, and \val{s3d_tt_dec_pl} against \val{s3d_tt_dec_nopl} on
+Train Ticket. Of the \val{s3d_misses} cases with less than full credit, \val{s3d_misses_pl} had
+such calls. This split was defined after the currencyservice misses were seen, and it is
+entangled with which service is at fault, so it describes these data and tests nothing.
